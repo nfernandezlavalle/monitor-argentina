@@ -27,6 +27,15 @@
       <p class="mda-updated" id="updated"></p>
     </header>
 
+    <nav class="mda-tabs" role="tablist">
+      <button type="button" role="tab" class="mda-tab" data-group="inicio" aria-selected="true" data-i18n="tabHome">Inicio</button>
+      <button type="button" role="tab" class="mda-tab g-actividad" data-group="actividad" aria-selected="false" data-i18n="gActividad">Actividad y crecimiento</button>
+      <button type="button" role="tab" class="mda-tab g-tc" data-group="tc" aria-selected="false" data-i18n="gTc">Tipo de cambio</button>
+      <button type="button" role="tab" class="mda-tab g-deuda" data-group="deuda" aria-selected="false" data-i18n="gDeuda">Deuda</button>
+      <button type="button" role="tab" class="mda-tab g-monetaria" data-group="monetaria" aria-selected="false" data-i18n="gMonetaria">Política monetaria</button>
+    </nav>
+    <div class="mda-subtabs" id="subtabs" hidden></div>
+
     <div class="mda-controls" id="debt-controls">
       <label><span data-i18n="month">Mes</span><select id="sel-mes"></select></label>
       <label><span data-i18n="compare">Comparar con</span><select id="sel-comp"></select></label>
@@ -55,16 +64,10 @@
       </label>
     </div>
 
-    <nav class="mda-tabs" role="tablist">
-      <button type="button" role="tab" class="mda-tab" data-tab="inicio" aria-selected="true" data-i18n="tabHome">Inicio</button>
-      <button type="button" role="tab" class="mda-tab" data-tab="resumen" aria-selected="false" data-i18n="tabSummary">Monitor de la deuda</button>
-      <button type="button" role="tab" class="mda-tab" data-tab="composicion" aria-selected="false" data-i18n="tabComposition">Composición de la deuda</button>
-      <button type="button" role="tab" class="mda-tab" data-tab="tc" aria-selected="false" data-i18n="tabFx">Tipo de cambio</button>
-      <button type="button" role="tab" class="mda-tab" data-tab="pesos" aria-selected="false" data-i18n="tabPesos">Mercado de pesos</button>
-      <button type="button" role="tab" class="mda-tab" data-tab="fiscal" aria-selected="false" data-i18n="tabFiscal">Fiscal y actividad</button>
-    </nav>
 
     <div class="mda-tabpanel" id="panel-inicio" role="tabpanel"></div>
+    <div class="mda-tabpanel" id="panel-actividad" role="tabpanel" hidden></div>
+    <div class="mda-tabpanel" id="panel-reservas" role="tabpanel" hidden></div>
     <div class="mda-tabpanel" id="panel-resumen" role="tabpanel" hidden></div>
 
     <div class="mda-tabpanel" id="panel-composicion" role="tabpanel" hidden>

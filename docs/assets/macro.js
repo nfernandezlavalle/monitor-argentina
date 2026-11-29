@@ -387,8 +387,11 @@
       { key: 'ingresos_pib', label: L('ingresos'), color: C[1], pts: pts(V, 'ingresos_pib') },
       { key: 'gasto_primario_pib', label: L('gasto_primario'), color: C[2], pts: pts(V, 'gasto_primario_pib') }
     ], { fmt: (v) => M.nf(2).format(v) + '%', tick: (v) => M.nf(0).format(v) + '%' });
-    // Activity
-    s = section(panel, 'actividad');
+  }
+
+  function renderActividad(panel) {
+    const A = D.act, V = inRange(A);
+    let s = section(panel, 'actividad');
     const re = last(A, 'emae_desest'), q = D.pib.filter((z) => z.ia !== null).slice(-1)[0], qu = D.pib.filter((z) => z.usd).slice(-1)[0];
     cards(s, [
       card(L('emae'), fp(1)(re && re.emae_m), x().mensual + (re ? ' · ' + mesLbl(re.d) : ''), null, null, fp(1)(re && re.emae_ia) + ' ' + x().interanual),
@@ -432,7 +435,7 @@
       if (!panel) return;
       panel.replaceChildren();
       if (!D.ok) { panel.append(M.el('p', { class: 'mda-aviso' }, M.tr().loadError)); return; }
-      if (tab === 'tc') renderFx(panel); else if (tab === 'pesos') renderPesos(panel); else if (tab === 'fiscal') renderFiscal(panel);
+      if (tab === 'tc') renderFx(panel); else if (tab === 'pesos') renderPesos(panel); else if (tab === 'fiscal') renderFiscal(panel); else if (tab === 'actividad') renderActividad(panel);
     }
   };
 })();

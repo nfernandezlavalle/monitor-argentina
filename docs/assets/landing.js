@@ -83,8 +83,8 @@
     { id: 'monetaria', color: 'var(--g4)', items: ['inflacion', 'tasas', 'indices', 'dinero', 'dolaresBancos', 'cajaTesoro'] }
   ];
   const LINK = {
-    emae: ['fiscal', 'sec-actividad'], pib: ['fiscal', 'sec-pib'], comercio: ['fiscal', 'sec-comercio'], salarios: ['fiscal', 'sec-salarios'],
-    cotizaciones: ['tc', 'sec-fxPrecios'], bandas: ['tc', 'sec-fxBandas'], brecha: ['tc', 'sec-fxBrecha'], riesgo: ['tc', 'sec-fxRiesgo'], reservas: ['resumen', 'reservas'],
+    emae: ['actividad', 'sec-actividad'], pib: ['actividad', 'sec-pib'], comercio: ['actividad', 'sec-comercio'], salarios: ['actividad', 'sec-salarios'],
+    cotizaciones: ['tc', 'sec-fxPrecios'], bandas: ['tc', 'sec-fxBandas'], brecha: ['tc', 'sec-fxBrecha'], riesgo: ['tc', 'sec-fxRiesgo'], reservas: ['reservas', 'reservas'],
     consolidada: ['resumen', 'consolidada'], tesoro: ['resumen', 'tesoro'], bcra: ['resumen', 'bcra'], composicion: ['composicion', null], fiscal: ['fiscal', 'sec-fiscal'],
     inflacion: ['pesos', 'sec-inflacion'], tasas: ['pesos', 'sec-tasas'], indices: ['pesos', 'sec-indices'], dinero: ['pesos', 'sec-dinero'], dolaresBancos: ['pesos', 'sec-dineroUsd'], cajaTesoro: ['pesos', 'sec-tesoroBcra']
   };

@@ -7,6 +7,8 @@
     es: {
       title: 'Tablero de Control Argentina', month: 'Mes', compare: 'Comparar con', currency: 'Moneda',
       usdOption: 'Millones de USD', arsOption: 'Billones de pesos', tabSummary: 'Monitor de la deuda', tabComposition: 'Composición de la deuda',
+      gActividad: 'Actividad y crecimiento', gTc: 'Tipo de cambio', gDeuda: 'Deuda', gMonetaria: 'Política monetaria',
+      view_tc: 'Dólar y bandas', view_reservas: 'Reservas', view_resumen: 'Monitor de la deuda', view_composicion: 'Composición de la deuda', view_fiscal: 'Resultado fiscal',
       compTitle: 'Composición', compIntro: 'Elegí qué mirar y cómo abrirlo. Usa el mes y la moneda de arriba; el perfil de vencimientos del Tesoro es el último publicado por la Secretaría de Finanzas.',
       indicator: 'Indicador', breakdown: 'Abrir por', byInstrument: 'Instrumento', byCurrency: 'Moneda', byMaturity: 'Año de vencimiento',
       total: 'Total', category: 'Categoría', amount: 'Monto', share: '% del total',
@@ -67,6 +69,8 @@
     en: {
       title: 'Argentina Dashboard', month: 'Month', compare: 'Compare with', currency: 'Currency',
       usdOption: 'USD millions', arsOption: 'ARS trillions', tabSummary: 'Debt monitor', tabComposition: 'Debt composition',
+      gActividad: 'Activity and growth', gTc: 'Exchange rate', gDeuda: 'Debt', gMonetaria: 'Monetary policy',
+      view_tc: 'Dollar and bands', view_reservas: 'Reserves', view_resumen: 'Debt monitor', view_composicion: 'Debt composition', view_fiscal: 'Fiscal balance',
       compTitle: 'Composition', compIntro: 'Pick what to look at and how to break it down. It uses the month and currency above; the Treasury maturity profile is the latest one published by the Finance Secretariat.',
       indicator: 'Indicator', breakdown: 'Break down by', byInstrument: 'Instrument', byCurrency: 'Currency', byMaturity: 'Maturity year',
       total: 'Total', category: 'Category', amount: 'Amount', share: '% of total',
@@ -139,8 +143,12 @@
   const COLORS = ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6', '--c7', '--c8', '--c9'].map((v) => `var(${v})`);
 
   // ---------- State ----------
-  const TABS = ['inicio', 'resumen', 'composicion', 'tc', 'pesos', 'fiscal'];
-  const MACRO_TABS = ['tc', 'pesos', 'fiscal'];
+  // Views (leaf pages) grouped under the four landing groups
+  const TABS = ['inicio', 'actividad', 'tc', 'reservas', 'resumen', 'composicion', 'fiscal', 'pesos'];
+  const MACRO_TABS = ['actividad', 'tc', 'pesos', 'fiscal'];
+  const DEBT_TABS = ['resumen', 'composicion', 'reservas'];
+  const GROUP_VIEWS = { inicio: ['inicio'], actividad: ['actividad'], tc: ['tc', 'reservas'], deuda: ['resumen', 'composicion', 'fiscal'], monetaria: ['pesos'] };
+  const groupOf = (t) => Object.keys(GROUP_VIEWS).find((g) => GROUP_VIEWS[g].includes(t)) || 'inicio';
   const qs = new URLSearchParams(location.search);
   const saved = (() => { try { return JSON.parse(localStorage.getItem('mda-state') || '{}'); } catch (e) { return {}; } })();
   const state = {
@@ -429,12 +437,13 @@
   }
 
   function renderResumen() {
-    const panel = document.getElementById('panel-resumen');
-    panel.replaceChildren();
     const C = comparacion();
+    const pR = document.getElementById('panel-resumen'), pRes = document.getElementById('panel-reservas');
+    pR.replaceChildren(); pRes.replaceChildren();
     SECTIONS.forEach((sec) => {
+      const panel = sec.id === 'reservas' ? pRes : pR;
       const [h, def] = tr().sec[sec.id];
-      const s = el('section', { class: 'mda-section', id: sec.id }, el('h2', {}, h), el('p', { class: 'mda-def' }, def));
+      const s = el('section', { class: 'mda-section', id: sec.id }, el('h2', {}, h.replace(/^\d+\.\s*/, '')), el('p', { class: 'mda-def' }, def));
       const cards = el('div', { class: 'mda-cards' });
       sec.cards.forEach((mk) => {
         const r = C[mk];
@@ -479,18 +488,22 @@
     document.getElementById('sel-moneda').value = state.moneda;
     document.getElementById('sel-punto').value = state.punto;
     document.getElementById('sel-dim').value = state.dim;
-    document.querySelectorAll('.mda-tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === state.tab ? 'true' : 'false'));
+    const grp = groupOf(state.tab);
+    document.querySelectorAll('.mda-tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.group === grp ? 'true' : 'false'));
+    const sub = document.getElementById('subtabs'); const views = GROUP_VIEWS[grp];
+    sub.hidden = views.length < 2;
+    sub.replaceChildren(...(views.length < 2 ? [] : views.map((v) => { const b = el('button', { type: 'button', class: 'mda-subtab', 'aria-pressed': v === state.tab ? 'true' : 'false' }, tr()['view_' + v] || v); b.addEventListener('click', () => { state.tab = v; render(); }); return b; })));
     const act = document.querySelector('.mda-tab[aria-selected="true"]'), bar = act && act.parentElement;
     if (bar && (act.offsetLeft < bar.scrollLeft || act.offsetLeft + act.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollLeft = act.offsetLeft - 16;
     TABS.forEach((t) => { document.getElementById('panel-' + t).hidden = state.tab !== t; });
     const macro = MACRO_TABS.includes(state.tab);
     const home = state.tab === 'inicio';
-    document.getElementById('debt-controls').hidden = macro || home;
-    document.getElementById('lead').hidden = home;
+    document.getElementById('debt-controls').hidden = !DEBT_TABS.includes(state.tab);
+    document.getElementById('lead').hidden = grp !== 'deuda';
     document.getElementById('macro-controls').hidden = !macro || home;
     document.getElementById('sel-per').value = state.per;
     document.getElementById('sel-val').value = state.val;
-    document.getElementById('val-wrap').hidden = state.tab === 'tc';
+    document.getElementById('val-wrap').hidden = state.tab === 'tc' || state.tab === 'actividad';
     if (D.meta && D.meta.actualizado) document.getElementById('updated').textContent = tr().updated(D.meta.actualizado);
     renderResumen();
     if (state.tab === 'composicion') renderComposicion();
@@ -504,7 +517,7 @@
     const on = (id, key) => document.getElementById(id).addEventListener('change', (e) => { state[key] = e.target.value; render(); });
     on('sel-mes', 'mes'); on('sel-comp', 'comp'); on('sel-moneda', 'moneda'); on('sel-punto', 'punto'); on('sel-dim', 'dim'); on('sel-per', 'per'); on('sel-val', 'val');
     document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { state.lang = b.dataset.lang; render(); }));
-    document.querySelectorAll('.mda-tab').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.tab; render(); }));
+    document.querySelectorAll('.mda-tab').forEach((b) => b.addEventListener('click', () => { state.tab = GROUP_VIEWS[b.dataset.group][0]; render(); }));
     let w = window.innerWidth;
     window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) > 30) { w = window.innerWidth; render(); } });
     let deferred = null;

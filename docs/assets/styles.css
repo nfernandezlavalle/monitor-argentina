@@ -147,3 +147,13 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sa
   .mda-item-num { align-items: flex-start; text-align: left; }
 }
 .mda-pick { text-align: center; }
+
+/* Group navigation */
+.mda-tab.g-actividad { --gt: var(--g1); } .mda-tab.g-tc { --gt: var(--g2); } .mda-tab.g-deuda { --gt: var(--g3); } .mda-tab.g-monetaria { --gt: var(--g4); }
+.mda-tab[data-group]:not([data-group="inicio"])::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--gt); margin-right: 7px; vertical-align: 1px; }
+.mda-tab[aria-selected="true"][data-group]:not([data-group="inicio"]) { border-bottom-color: var(--gt); }
+.mda-subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -10px; }
+.mda-subtabs[hidden] { display: none; }
+.mda-subtab { font: inherit; font-size: 13px; padding: 5px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; }
+.mda-subtab[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.mda-subtab:focus-visible { outline: 2px solid var(--c2); outline-offset: 2px; }
