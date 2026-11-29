@@ -1,6 +1,6 @@
 entidad,dimension,grupo,anio,usd
-Tesoro,instrumento,Bonos,2026,33868
-Tesoro,instrumento,Bonos,2027,77691
+Tesoro,instrumento,Bonos,2026,33867
+Tesoro,instrumento,Bonos,2027,77690
 Tesoro,instrumento,Bonos,2028,60465
 Tesoro,instrumento,Bonos,2029,18717
 Tesoro,instrumento,Bonos,2030,12503
@@ -32,15 +32,15 @@ Tesoro,instrumento,Otros organismos internacionales,2027,2329
 Tesoro,instrumento,Otros organismos internacionales,2028,2656
 Tesoro,instrumento,Otros organismos internacionales,2029,2729
 Tesoro,instrumento,Otros organismos internacionales,2030,2641
-Tesoro,instrumento,Otros organismos internacionales,2031-2035,11772
-Tesoro,instrumento,Otros organismos internacionales,2036 y más,15514
+Tesoro,instrumento,Otros organismos internacionales,2031-2035,11771
+Tesoro,instrumento,Otros organismos internacionales,2036 y más,15513
 Tesoro,instrumento,Otros préstamos,2026,970
 Tesoro,instrumento,Otros préstamos,2027,1916
 Tesoro,instrumento,Otros préstamos,2028,809
-Tesoro,instrumento,Otros préstamos,2029,541
+Tesoro,instrumento,Otros préstamos,2029,540
 Tesoro,instrumento,Otros préstamos,2030,428
 Tesoro,instrumento,Otros préstamos,2031-2035,1357
-Tesoro,instrumento,Otros préstamos,2036 y más,262
+Tesoro,instrumento,Otros préstamos,2036 y más,263
 Tesoro,instrumento,Adelantos transitorios (BCRA),2026,989
 Tesoro,instrumento,Adelantos transitorios (BCRA),2027,1770
 Tesoro,instrumento,Adelantos transitorios (BCRA),2028,0
@@ -53,14 +53,14 @@ Tesoro,moneda,Pesos,2027,71660
 Tesoro,moneda,Pesos,2028,49553
 Tesoro,moneda,Pesos,2029,8792
 Tesoro,moneda,Pesos,2030,4449
-Tesoro,moneda,Pesos,2031-2035,2453
+Tesoro,moneda,Pesos,2031-2035,2454
 Tesoro,moneda,Pesos,2036 y más,13236
 Tesoro,moneda,Moneda extranjera,2026,5707
 Tesoro,moneda,Moneda extranjera,2027,18468
 Tesoro,moneda,Moneda extranjera,2028,20943
 Tesoro,moneda,Moneda extranjera,2029,21258
 Tesoro,moneda,Moneda extranjera,2030,20654
-Tesoro,moneda,Moneda extranjera,2031-2035,129729
+Tesoro,moneda,Moneda extranjera,2031-2035,129728
 Tesoro,moneda,Moneda extranjera,2036 y más,29777
 BCRA,supuesto,BOPREAL Serie 4,2028,845
 Reservas,supuesto,Encajes en USD,A la vista,

@@ -1,1 +1,11 @@
-{"actualizado": "2026-11-29", "bcra_ultima_fecha": "2026-11-23", "tesoro_ultimo_mes": "2026-10", "perfil_fecha": "2026-06-30"}
+{
+ "actualizado": "2026-11-29",
+ "bcra_ultima_fecha": "2026-11-23",
+ "tesoro_ultimo_mes": "2026-10",
+ "perfil_fecha": "2026-06-30",
+ "fuentes": {
+  "bcra_balance": "https://www.bcra.gob.ar/archivos/Pdfs/PublicacionesEstadisticas/estados-resumidos-activos-pasivos-bcra-serie-anual-1998-actualidad.xls",
+  "finanzas_mensual": "https://www.argentina.gob.ar/sites/default/files/boletin_mensual_31_10_2026.xlsx",
+  "finanzas_trimestral": "https://www.argentina.gob.ar/sites/default/files/deuda_publica_30-06-2026_0.xlsx"
+ }
+}
