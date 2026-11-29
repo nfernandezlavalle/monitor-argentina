@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Monitor de la Deuda Argentina</title>
+  <meta name="description" content="Deuda del BCRA, deuda del Tesoro, reservas brutas y netas y deuda consolidada de Argentina, con datos oficiales mensuales.">
+  <meta name="theme-color" content="#14213d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Deuda AR">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <main class="mda">
+    <header class="mda-header">
+      <div class="mda-topline">
+        <h1 class="mda-title" data-i18n="title">Monitor de la Deuda Argentina</h1>
+        <div class="mda-lang" role="group" aria-label="Idioma / Language">
+          <button type="button" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <p class="mda-lead" id="lead">—</p>
+      <p class="mda-updated" id="updated"></p>
+    </header>
+
+    <div class="mda-controls">
+      <label><span data-i18n="month">Mes</span><select id="sel-mes"></select></label>
+      <label><span data-i18n="compare">Comparar con</span><select id="sel-comp"></select></label>
+      <label><span data-i18n="currency">Moneda</span>
+        <select id="sel-moneda">
+          <option value="USD" data-i18n="usdOption">Millones de USD</option>
+          <option value="ARS" data-i18n="arsOption">Billones de pesos</option>
+        </select>
+      </label>
+    </div>
+
+    <nav class="mda-tabs" role="tablist">
+      <button type="button" role="tab" class="mda-tab" data-tab="resumen" aria-selected="true" data-i18n="tabSummary">Resumen</button>
+      <button type="button" role="tab" class="mda-tab" data-tab="composicion" aria-selected="false" data-i18n="tabComposition">Composición</button>
+    </nav>
+
+    <div class="mda-tabpanel" id="panel-resumen" role="tabpanel"></div>
+
+    <div class="mda-tabpanel" id="panel-composicion" role="tabpanel" hidden>
+      <section class="mda-section">
+        <h2 data-i18n="compTitle">Composición</h2>
+        <p class="mda-def" data-i18n="compIntro">Elegí qué mirar y cómo abrirlo.</p>
+        <div class="mda-controls">
+          <label><span data-i18n="indicator">Indicador</span>
+            <select id="sel-punto">
+              <option value="bcra" data-i18n="bcraDebt">Deuda del BCRA</option>
+              <option value="tesoro" data-i18n="treasuryDebt">Deuda del Tesoro</option>
+              <option value="reservas" data-i18n="reserves">Reservas internacionales</option>
+              <option value="consolidada" data-i18n="consolidated">Deuda consolidada</option>
+            </select>
+          </label>
+          <label><span data-i18n="breakdown">Abrir por</span>
+            <select id="sel-dim">
+              <option value="instrumento" data-i18n="byInstrument">Instrumento</option>
+              <option value="moneda" data-i18n="byCurrency">Moneda</option>
+              <option value="vencimiento" data-i18n="byMaturity">Año de vencimiento</option>
+            </select>
+          </label>
+        </div>
+        <p class="mda-total"><span data-i18n="total">Total</span>: <b id="comp-total">—</b> <span class="unit"></span></p>
+        <p class="mda-aviso" id="comp-note" hidden></p>
+        <div class="mda-chart" id="chart-composicion"></div>
+        <div class="mda-table-wrap">
+          <table class="mda-table">
+            <thead><tr><th data-i18n="category">Categoría</th><th data-i18n="amount">Monto</th><th data-i18n="share">% del total</th></tr></thead>
+            <tbody id="comp-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <details class="mda-notes">
+      <summary data-i18n="methodTitle">Metodología, fuentes y advertencias</summary>
+      <ul id="method-list"></ul>
+    </details>
+
+    <footer class="mda-footer">
+      <span data-i18n="footer">Datos: BCRA y Secretaría de Finanzas. Los supuestos de reservas netas son propios.</span>
+      <button type="button" id="install-btn" hidden data-i18n="install">Instalar app</button>
+    </footer>
+  </main>
+
+  <script src="assets/d3.min.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
