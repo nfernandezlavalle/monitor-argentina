@@ -1,12 +1,12 @@
-/* Monitor de la Deuda Argentina — static site / installable web app */
+/* Tablero de Control Argentina — static site / installable web app */
 (function () {
   'use strict';
 
   // ---------- Texts ----------
   const T = {
     es: {
-      title: 'Monitor de la Deuda Argentina', month: 'Mes', compare: 'Comparar con', currency: 'Moneda',
-      usdOption: 'Millones de USD', arsOption: 'Billones de pesos', tabSummary: 'Resumen', tabComposition: 'Composición',
+      title: 'Tablero de Control Argentina', month: 'Mes', compare: 'Comparar con', currency: 'Moneda',
+      usdOption: 'Millones de USD', arsOption: 'Billones de pesos', tabSummary: 'Monitor de la deuda', tabComposition: 'Composición de la deuda',
       compTitle: 'Composición', compIntro: 'Elegí qué mirar y cómo abrirlo. Usa el mes y la moneda de arriba; el perfil de vencimientos del Tesoro es el último publicado por la Secretaría de Finanzas.',
       indicator: 'Indicador', breakdown: 'Abrir por', byInstrument: 'Instrumento', byCurrency: 'Moneda', byMaturity: 'Año de vencimiento',
       total: 'Total', category: 'Categoría', amount: 'Monto', share: '% del total',
@@ -65,8 +65,8 @@
       locale: 'es-AR', noData: 'Sin datos para esta combinación.', loadError: 'No se pudieron cargar los datos.'
     },
     en: {
-      title: 'Argentina Debt Monitor', month: 'Month', compare: 'Compare with', currency: 'Currency',
-      usdOption: 'USD millions', arsOption: 'ARS trillions', tabSummary: 'Summary', tabComposition: 'Composition',
+      title: 'Argentina Dashboard', month: 'Month', compare: 'Compare with', currency: 'Currency',
+      usdOption: 'USD millions', arsOption: 'ARS trillions', tabSummary: 'Debt monitor', tabComposition: 'Debt composition',
       compTitle: 'Composition', compIntro: 'Pick what to look at and how to break it down. It uses the month and currency above; the Treasury maturity profile is the latest one published by the Finance Secretariat.',
       indicator: 'Indicator', breakdown: 'Break down by', byInstrument: 'Instrument', byCurrency: 'Currency', byMaturity: 'Maturity year',
       total: 'Total', category: 'Category', amount: 'Amount', share: '% of total',

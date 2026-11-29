@@ -1,4 +1,4 @@
-/* Monitor de la Deuda Argentina — tabs Tipo de cambio, Mercado de pesos, Fiscal y actividad */
+/* Tablero de Control Argentina — tabs Tipo de cambio, Mercado de pesos, Fiscal y actividad */
 (function () {
   'use strict';
   const M = window.MDA; // helpers exposed by app.js

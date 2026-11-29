@@ -1,7 +1,7 @@
 {
-  "name": "Monitor de la Deuda Argentina",
-  "short_name": "Deuda AR",
-  "description": "Deuda del BCRA y del Tesoro, reservas brutas y netas y deuda consolidada de Argentina.",
+  "name": "Tablero de Control Argentina",
+  "short_name": "Tablero AR",
+  "description": "Deuda, reservas, tipo de cambio, mercado de pesos, fiscal y actividad de Argentina.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

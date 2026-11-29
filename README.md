@@ -1,4 +1,4 @@
-# Monitor de la Deuda Argentina
+# Tablero de Control Argentina
 
 Sitio web estático e instalable (PWA) que muestra la deuda del BCRA, la deuda del Tesoro, las reservas brutas y netas y la deuda consolidada de Argentina, con apertura por instrumento, moneda y año de vencimiento. Suma tres pestañas: **Tipo de cambio** (todos los dólares, bandas cambiarias, brecha y riesgo país), **Mercado de pesos** (inflación, UVA, CER, tasas, dinero y crédito, depósitos del Tesoro en el BCRA) y **Fiscal y actividad** (resultado fiscal, EMAE, PIB, comercio exterior, RIPTE). En español e inglés.
 
