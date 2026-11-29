@@ -256,6 +256,9 @@ def main():
         r = {"mes": m, **{k: fis.get(m, {}).get(k, "") for k in act_cols[1:6]}}
         for k in act_cols[6:]:
             r[k] = fmt(dg[DG_MONTHLY[k]].get(m), 2)
+        # source quirk: RIPTE sometimes repeats an earlier month's value exactly (seen for Aug-2026 = Jun-2026)
+        if r["ripte"] and any(p["ripte"] == r["ripte"] for p in act[-3:]):
+            r["ripte"] = ""
         if any(r[k] != "" for k in act_cols[1:]):
             act.append(r)
 
