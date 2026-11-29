@@ -1,5 +1,5 @@
 /* Service worker: app shell cached for offline use; data fetched fresh when online. */
-const VERSION = 'mda-v3';
+const VERSION = 'mda-v4';
 const SHELL = ['./', 'index.html', 'assets/styles.css', 'assets/app.js', 'assets/macro.js', 'assets/d3.min.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -18,7 +18,13 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(key)));
     return;
   }
-  // Stale-while-revalidate for the app shell.
+  // Page, scripts and styles: network first so new versions show up right away; cache when offline.
+  if (e.request.mode === 'navigate' || /\.(html|js|css|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/')) {
+    e.respondWith(fetch(e.request).then((r) => { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); return r; })
+      .catch(() => caches.match(e.request)));
+    return;
+  }
+  // Stale-while-revalidate for the rest (icons, d3).
   e.respondWith(caches.match(e.request).then((hit) => {
     const net = fetch(e.request).then((r) => { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); return r; }).catch(() => hit);
     return hit || net;
