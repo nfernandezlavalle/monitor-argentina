@@ -321,7 +321,7 @@
 
   function measure(svg, texts) {
     const g = svg.append('g'); let w = 0;
-    texts.forEach((t) => { const n = g.append('text').style('font-size', '12px').text(t); w = Math.max(w, n.node().getComputedTextLength()); });
+    texts.forEach((t) => { const n = g.append('text').style('font-size', '11px').text(t); w = Math.max(w, n.node().getComputedTextLength()); });
     g.remove(); return w;
   }
 
@@ -366,7 +366,7 @@
     const probe = d3.select(container).append('svg').attr('width', W).attr('height', 10);
     const labels = rows.map((r) => catLabel(r.categoria));
     const lw = measure(probe, labels); probe.remove();
-    const narrow = lw > W * 0.45, bh = 26, gap = narrow ? 18 : 8, extra = narrow ? 14 : 0;
+    const narrow = lw > W * 0.45, bh = 22, gap = narrow ? 18 : 8, extra = narrow ? 14 : 0;
     const m = { t: 4, r: 76, b: 4, l: narrow ? 8 : Math.ceil(lw) + 16 };
     const H = m.t + m.b + rows.length * (bh + gap + extra);
     const svg = d3.select(container).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', labels.join(', '));
@@ -375,11 +375,11 @@
     const tt = tooltip(container);
     rows.forEach((r, i) => {
       const y0 = m.t + i * (bh + gap + extra), yb = y0 + extra;
-      svg.append('text').attr('x', narrow ? m.l : m.l - 8).attr('y', narrow ? y0 + 10 : yb + bh / 2 + 4).attr('text-anchor', narrow ? 'start' : 'end').style('font-size', '12px').style('fill', 'var(--fg)').text(labels[i]);
+      svg.append('text').attr('x', narrow ? m.l : m.l - 8).attr('y', narrow ? y0 + 10 : yb + bh / 2 + 4).attr('text-anchor', narrow ? 'start' : 'end').style('font-size', '11px').style('fill', 'var(--fg)').text(labels[i]);
       svg.append('rect').attr('x', Math.min(x(0), x(r.valor))).attr('y', yb).attr('width', Math.max(1, Math.abs(x(r.valor) - x(0)))).attr('height', bh).attr('rx', 3)
         .style('fill', r.valor < 0 ? 'var(--c9)' : COLORS[0])
         .on('pointermove', (ev) => tt.show(ev, [labels[i], fmt(r.valor) + ' ' + unit()])).on('pointerleave', () => tt.hide());
-      svg.append('text').attr('x', r.valor < 0 ? x(0) + 6 : x(r.valor) + 6).attr('y', yb + bh / 2 + 4).style('font-size', '12px').style('fill', 'var(--muted)').text(fmt(r.valor));
+      svg.append('text').attr('x', r.valor < 0 ? x(0) + 6 : x(r.valor) + 6).attr('y', yb + bh / 2 + 4).style('font-size', '11px').style('fill', 'var(--muted)').text(fmt(r.valor));
     });
     svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H).style('stroke', 'var(--axis)');
   }
@@ -406,7 +406,7 @@
         svg.append('rect').attr('x', x(s.year)).attr('width', x.bandwidth()).attr('y', y(p.y1)).attr('height', Math.max(0, y(p.y0) - y(p.y1))).style('fill', color(p.g))
           .on('pointermove', (ev) => tt.show(ev, [catLabel(s.year) + ' · ' + tr().total + ' ' + fmt(s.total)].concat(s.parts.filter((q) => q.v > 0).map((q) => catLabel(q.g) + ': ' + fmt(q.v))))).on('pointerleave', () => tt.hide());
       });
-      svg.append('text').attr('x', x(s.year) + x.bandwidth() / 2).attr('y', y(s.total) - 4).attr('text-anchor', 'middle').style('font-size', '12px').style('fill', 'var(--muted)').text(fmt(s.total));
+      svg.append('text').attr('x', x(s.year) + x.bandwidth() / 2).attr('y', y(s.total) - 4).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', 'var(--muted)').text(fmt(s.total));
     });
   }
 
