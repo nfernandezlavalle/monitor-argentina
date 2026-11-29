@@ -139,7 +139,7 @@
   const COLORS = ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6', '--c7', '--c8', '--c9'].map((v) => `var(${v})`);
 
   // ---------- State ----------
-  const TABS = ['resumen', 'composicion', 'tc', 'pesos', 'fiscal'];
+  const TABS = ['inicio', 'resumen', 'composicion', 'tc', 'pesos', 'fiscal'];
   const MACRO_TABS = ['tc', 'pesos', 'fiscal'];
   const qs = new URLSearchParams(location.search);
   const saved = (() => { try { return JSON.parse(localStorage.getItem('mda-state') || '{}'); } catch (e) { return {}; } })();
@@ -149,7 +149,7 @@
     moneda: qs.get('moneda') || saved.moneda || 'USD',
     punto: qs.get('punto') || 'bcra', dim: qs.get('dim') || 'instrumento',
     per: qs.get('per') || 'milei', val: qs.get('val') || 'nominal',
-    tab: TABS.includes((location.hash || '').replace('#', '')) ? location.hash.replace('#', '') : 'resumen'
+    tab: TABS.includes((location.hash || '').replace('#', '')) ? location.hash.replace('#', '') : 'inicio'
   };
   let D = null; // data
 
@@ -169,7 +169,7 @@
   function saveState() {
     try { localStorage.setItem('mda-state', JSON.stringify({ lang: state.lang, moneda: state.moneda })); } catch (e) { /* ignore */ }
     const p = new URLSearchParams({ lang: state.lang, mes: state.mes, comp: state.comp, moneda: state.moneda, punto: state.punto, dim: state.dim, per: state.per, val: state.val });
-    try { history.replaceState(null, '', '?' + p.toString() + (state.tab !== 'resumen' ? '#' + state.tab : '')); } catch (e) { /* sandboxed preview */ }
+    try { history.replaceState(null, '', '?' + p.toString() + (state.tab !== 'inicio' ? '#' + state.tab : '')); } catch (e) { /* sandboxed preview */ }
   }
 
   // ---------- Calculations ----------
@@ -417,7 +417,7 @@
   function renderStatic() {
     document.documentElement.lang = state.lang;
     document.title = tr().title;
-    const mx = window.MDA_MACRO ? window.MDA_MACRO.text[state.lang] : {};
+    const mx = Object.assign({}, window.MDA_MACRO ? window.MDA_MACRO.text[state.lang] : {}, window.MDA_LANDING ? window.MDA_LANDING.text[state.lang] : {});
     document.querySelectorAll('[data-i18n]').forEach((n) => { const k = n.dataset.i18n; const v = tr()[k] !== undefined ? tr()[k] : mx[k]; if (typeof v === 'string') n.textContent = v; });
     document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === state.lang ? 'true' : 'false'));
     const ml = document.getElementById('method-list'); ml.replaceChildren(...tr().method.concat(mx.method || []).map((x) => el('li', {}, x)));
@@ -484,8 +484,10 @@
     if (bar && (act.offsetLeft < bar.scrollLeft || act.offsetLeft + act.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollLeft = act.offsetLeft - 16;
     TABS.forEach((t) => { document.getElementById('panel-' + t).hidden = state.tab !== t; });
     const macro = MACRO_TABS.includes(state.tab);
-    document.getElementById('debt-controls').hidden = macro;
-    document.getElementById('macro-controls').hidden = !macro;
+    const home = state.tab === 'inicio';
+    document.getElementById('debt-controls').hidden = macro || home;
+    document.getElementById('lead').hidden = home;
+    document.getElementById('macro-controls').hidden = !macro || home;
     document.getElementById('sel-per').value = state.per;
     document.getElementById('sel-val').value = state.val;
     document.getElementById('val-wrap').hidden = state.tab === 'tc';
@@ -493,6 +495,7 @@
     renderResumen();
     if (state.tab === 'composicion') renderComposicion();
     if (macro && window.MDA_MACRO) window.MDA_MACRO.render(state.tab);
+    if (home && window.MDA_LANDING) window.MDA_LANDING.render();
     saveState();
   }
 
@@ -534,6 +537,11 @@
     }
     try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not available */ }
   }
-  window.MDA = { state: state, tr: tr, el: el, nf: nf, tooltip: tooltip, measure: measure, COLORS: COLORS };
+  function go(tab, anchor) {
+    state.tab = tab; render();
+    const target = anchor ? document.getElementById(anchor) : document.querySelector('.mda-tabs');
+    if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+  }
+  window.MDA = { state: state, tr: tr, el: el, nf: nf, tooltip: tooltip, measure: measure, COLORS: COLORS, data: () => D, go: go };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
 })();

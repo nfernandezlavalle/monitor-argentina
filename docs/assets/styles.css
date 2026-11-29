@@ -18,6 +18,7 @@
   --c1: #13284c; --c2: #4a86c8; --c3: #d99a1e; --c4: #2a9d8f; --c5: #c8553d;
   --c6: #7b6fbf; --c7: #8ab9e6; --c8: #b0477a; --c9: #8a94a6;
   --band: #c9d6ea; --band-line: #4a6a9c;
+  --g1: #2a9d8f; --g2: #d99a1e; --g3: #c8553d; --g4: #4a86c8; --core: #e9eef6; --map: #13284c;
   --serif: Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
@@ -30,6 +31,7 @@
     --c1: #8ab9e6; --c2: #4a86c8; --c3: #f0b43c; --c4: #3cc4b2; --c5: #f07a5e;
     --c6: #a99ae6; --c7: #c9def3; --c8: #e07aa8; --c9: #8a94a6;
     --band: #2a3f63; --band-line: #8ab9e6;
+    --g1: #2a9d8f; --g2: #c98d17; --g3: #c0533c; --g4: #3f7fc4; --core: #16243d; --map: #8ab9e6;
   }
 }
 * { box-sizing: border-box; }
@@ -104,3 +106,44 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sa
   .mda-card { padding: 10px 11px; }
   .mda-card-value { font-size: 20px; }
 }
+
+/* ---------- Landing ---------- */
+.mda-hero { text-align: center; max-width: 46rem; margin: 6px auto 0; }
+.mda-hero-title { font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 4.4vw, 36px); color: var(--accent); margin: 0 0 8px; line-height: 1.15; }
+.mda-hero-intro { margin: 0; color: var(--muted); font-size: 15px; }
+.mda-landing { display: grid; grid-template-columns: minmax(300px, 520px) 1fr; gap: 28px; align-items: start; }
+@media (max-width: 860px) { .mda-landing { grid-template-columns: 1fr; } }
+.mda-wheel-wrap { width: 100%; max-width: 520px; margin: 0 auto; position: sticky; top: 12px; }
+@media (max-width: 860px) { .mda-wheel-wrap { position: static; } }
+.mda-wheel { width: 100%; height: auto; display: block; overflow: visible; }
+.mda-wheel-core { fill: var(--core); }
+.mda-map path { fill: var(--map); stroke: var(--bg); stroke-width: 0.6; }
+.mda-piece { cursor: pointer; transition: transform .25s ease, opacity .25s ease; outline: none; }
+.mda-piece path { transition: filter .2s ease; }
+.mda-piece:hover path, .mda-piece:focus-visible path { filter: brightness(1.08) drop-shadow(0 4px 10px rgba(12,27,54,.25)); }
+.mda-piece.is-dim { opacity: .55; }
+.mda-piece.is-dim:hover { opacity: .85; }
+.mda-piece:focus-visible path { stroke: var(--fg); stroke-width: 2; }
+.mda-piece-label { fill: #fff; font-size: 16px; font-weight: 700; letter-spacing: .01em; pointer-events: none; }
+.mda-piece-value { fill: #fff; font-family: var(--serif); font-size: 21px; pointer-events: none; font-variant-numeric: tabular-nums; }
+.mda-piece-sub { fill: rgba(255,255,255,.85); font-size: 11px; pointer-events: none; }
+.mda-group-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; scroll-margin-top: 12px; }
+.mda-group-head { border-left: 5px solid var(--gc); padding-left: 12px; }
+.mda-group-head h2 { margin: 0 0 4px; font-size: 21px; color: var(--fg); font-family: var(--serif); font-weight: 400; }
+.mda-items { display: flex; flex-direction: column; gap: 9px; }
+.mda-item { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 4px 14px; text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gc); border-radius: var(--radius); padding: 11px 14px; transition: transform .15s ease, box-shadow .15s ease; }
+.mda-item:hover, .mda-item:focus-visible { transform: translateY(-1px); box-shadow: var(--shadow); outline: none; }
+.mda-item-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mda-item-title { font-weight: 600; font-size: 14px; color: var(--fg); }
+.mda-item-desc { font-size: 12.5px; color: var(--muted); }
+.mda-item-right { display: flex; align-items: center; gap: 12px; grid-row: span 2; }
+.mda-item-num { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.mda-item-value { font-family: var(--serif); font-size: 21px; font-variant-numeric: tabular-nums; color: var(--fg); line-height: 1.1; white-space: nowrap; }
+.mda-item-unit { font-size: 11px; color: var(--muted); max-width: 130px; }
+.mda-item-go { font-size: 12px; color: var(--gc); font-weight: 600; }
+@media (max-width: 560px) {
+  .mda-item { grid-template-columns: 1fr; }
+  .mda-item-right { grid-row: auto; justify-content: space-between; }
+  .mda-item-num { align-items: flex-start; text-align: left; }
+}
+.mda-pick { text-align: center; }

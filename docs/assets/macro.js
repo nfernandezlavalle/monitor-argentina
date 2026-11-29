@@ -426,6 +426,7 @@
     text: X,
     load: load,
     ready: () => !!D.ok,
+    data: () => (D.ok ? D : null),
     render(tab) {
       const panel = document.getElementById('panel-' + tab);
       if (!panel) return;

@@ -56,14 +56,16 @@
     </div>
 
     <nav class="mda-tabs" role="tablist">
-      <button type="button" role="tab" class="mda-tab" data-tab="resumen" aria-selected="true" data-i18n="tabSummary">Monitor de la deuda</button>
+      <button type="button" role="tab" class="mda-tab" data-tab="inicio" aria-selected="true" data-i18n="tabHome">Inicio</button>
+      <button type="button" role="tab" class="mda-tab" data-tab="resumen" aria-selected="false" data-i18n="tabSummary">Monitor de la deuda</button>
       <button type="button" role="tab" class="mda-tab" data-tab="composicion" aria-selected="false" data-i18n="tabComposition">Composición de la deuda</button>
       <button type="button" role="tab" class="mda-tab" data-tab="tc" aria-selected="false" data-i18n="tabFx">Tipo de cambio</button>
       <button type="button" role="tab" class="mda-tab" data-tab="pesos" aria-selected="false" data-i18n="tabPesos">Mercado de pesos</button>
       <button type="button" role="tab" class="mda-tab" data-tab="fiscal" aria-selected="false" data-i18n="tabFiscal">Fiscal y actividad</button>
     </nav>
 
-    <div class="mda-tabpanel" id="panel-resumen" role="tabpanel"></div>
+    <div class="mda-tabpanel" id="panel-inicio" role="tabpanel"></div>
+    <div class="mda-tabpanel" id="panel-resumen" role="tabpanel" hidden></div>
 
     <div class="mda-tabpanel" id="panel-composicion" role="tabpanel" hidden>
       <section class="mda-section">
@@ -116,5 +118,7 @@
   <script src="assets/d3.min.js"></script>
   <script src="assets/app.js"></script>
   <script src="assets/macro.js"></script>
+  <script src="assets/mapa.js"></script>
+  <script src="assets/landing.js"></script>
 </body>
 </html>
