@@ -166,7 +166,7 @@
   function saveState() {
     try { localStorage.setItem('mda-state', JSON.stringify({ lang: state.lang, moneda: state.moneda })); } catch (e) { /* ignore */ }
     const p = new URLSearchParams({ lang: state.lang, mes: state.mes, comp: state.comp, moneda: state.moneda, punto: state.punto, dim: state.dim });
-    history.replaceState(null, '', '?' + p.toString() + (state.tab === 'composicion' ? '#composicion' : ''));
+    try { history.replaceState(null, '', '?' + p.toString() + (state.tab === 'composicion' ? '#composicion' : '')); } catch (e) { /* sandboxed preview */ }
   }
 
   // ---------- Calculations ----------
@@ -518,7 +518,7 @@
       document.getElementById('lead').replaceChildren(el('span', { class: 'mda-err' }, tr().loadError));
       console.error(e);
     }
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not available */ }
   }
   boot();
 })();
