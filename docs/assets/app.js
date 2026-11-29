@@ -480,6 +480,8 @@
     document.getElementById('sel-punto').value = state.punto;
     document.getElementById('sel-dim').value = state.dim;
     document.querySelectorAll('.mda-tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === state.tab ? 'true' : 'false'));
+    const act = document.querySelector('.mda-tab[aria-selected="true"]'), bar = act && act.parentElement;
+    if (bar && (act.offsetLeft < bar.scrollLeft || act.offsetLeft + act.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollLeft = act.offsetLeft - 16;
     TABS.forEach((t) => { document.getElementById('panel-' + t).hidden = state.tab !== t; });
     const macro = MACRO_TABS.includes(state.tab);
     document.getElementById('debt-controls').hidden = macro;
