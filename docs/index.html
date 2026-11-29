@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Monitor de la Deuda Argentina</title>
-  <meta name="description" content="Deuda del BCRA, deuda del Tesoro, reservas brutas y netas y deuda consolidada de Argentina, con datos oficiales mensuales.">
+  <meta name="description" content="Deuda del BCRA y del Tesoro, reservas, tipo de cambio y bandas, riesgo país, inflación, tasas, dinero, resultado fiscal y actividad de Argentina, con datos oficiales.">
   <meta name="theme-color" content="#14213d">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -27,7 +27,7 @@
       <p class="mda-updated" id="updated"></p>
     </header>
 
-    <div class="mda-controls">
+    <div class="mda-controls" id="debt-controls">
       <label><span data-i18n="month">Mes</span><select id="sel-mes"></select></label>
       <label><span data-i18n="compare">Comparar con</span><select id="sel-comp"></select></label>
       <label><span data-i18n="currency">Moneda</span>
@@ -38,9 +38,29 @@
       </label>
     </div>
 
+    <div class="mda-controls" id="macro-controls" hidden>
+      <label><span data-i18n="period">Período</span>
+        <select id="sel-per">
+          <option value="12" data-i18n="p12">Últimos 12 meses</option>
+          <option value="24" data-i18n="p24">Últimos 24 meses</option>
+          <option value="milei" data-i18n="pMilei">Desde dic-2023</option>
+          <option value="all" data-i18n="pAll">Toda la serie</option>
+        </select>
+      </label>
+      <label id="val-wrap"><span data-i18n="values">Valores en pesos</span>
+        <select id="sel-val">
+          <option value="nominal" data-i18n="nominal">Nominales</option>
+          <option value="real" data-i18n="real">Reales</option>
+        </select>
+      </label>
+    </div>
+
     <nav class="mda-tabs" role="tablist">
       <button type="button" role="tab" class="mda-tab" data-tab="resumen" aria-selected="true" data-i18n="tabSummary">Resumen</button>
       <button type="button" role="tab" class="mda-tab" data-tab="composicion" aria-selected="false" data-i18n="tabComposition">Composición</button>
+      <button type="button" role="tab" class="mda-tab" data-tab="tc" aria-selected="false" data-i18n="tabFx">Tipo de cambio</button>
+      <button type="button" role="tab" class="mda-tab" data-tab="pesos" aria-selected="false" data-i18n="tabPesos">Mercado de pesos</button>
+      <button type="button" role="tab" class="mda-tab" data-tab="fiscal" aria-selected="false" data-i18n="tabFiscal">Fiscal y actividad</button>
     </nav>
 
     <div class="mda-tabpanel" id="panel-resumen" role="tabpanel"></div>
@@ -78,6 +98,10 @@
       </section>
     </div>
 
+    <div class="mda-tabpanel" id="panel-tc" role="tabpanel" hidden></div>
+    <div class="mda-tabpanel" id="panel-pesos" role="tabpanel" hidden></div>
+    <div class="mda-tabpanel" id="panel-fiscal" role="tabpanel" hidden></div>
+
     <details class="mda-notes">
       <summary data-i18n="methodTitle">Metodología, fuentes y advertencias</summary>
       <ul id="method-list"></ul>
@@ -91,5 +115,6 @@
 
   <script src="assets/d3.min.js"></script>
   <script src="assets/app.js"></script>
+  <script src="assets/macro.js"></script>
 </body>
 </html>

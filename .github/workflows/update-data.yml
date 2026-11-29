@@ -2,7 +2,8 @@ name: Actualizar datos
 
 on:
   schedule:
-    - cron: "17 13 8,22 * *"   # days 8 and 22 of each month, 13:17 UTC
+    - cron: "17 13 8,22 * *"   # debt data: days 8 and 22 of each month, 13:17 UTC
+    - cron: "41 22 * * 1-5"    # exchange rate, peso market, fiscal and activity: weekdays after market close
   workflow_dispatch:
 
 permissions:
@@ -21,8 +22,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r scripts/requirements.txt
-      - name: Download and rebuild data files
+      - name: Debt data (BCRA balance sheet, Treasury debt)
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 13 8,22 * *'
+        continue-on-error: true
         run: python scripts/update_data.py
+      - name: Exchange rate, peso market, fiscal and activity
+        continue-on-error: true
+        run: python scripts/update_macro.py
       - name: Commit if anything changed
         run: |
           if git diff --quiet -- docs/data; then

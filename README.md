@@ -1,6 +1,6 @@
 # Monitor de la Deuda Argentina
 
-Sitio web estático e instalable (PWA) que muestra la deuda del BCRA, la deuda del Tesoro, las reservas brutas y netas y la deuda consolidada de Argentina, con apertura por instrumento, moneda y año de vencimiento. En español e inglés.
+Sitio web estático e instalable (PWA) que muestra la deuda del BCRA, la deuda del Tesoro, las reservas brutas y netas y la deuda consolidada de Argentina, con apertura por instrumento, moneda y año de vencimiento. Suma tres pestañas: **Tipo de cambio** (todos los dólares, bandas cambiarias, brecha y riesgo país), **Mercado de pesos** (inflación, UVA, CER, tasas, dinero y crédito, depósitos del Tesoro en el BCRA) y **Fiscal y actividad** (resultado fiscal, EMAE, PIB, comercio exterior, RIPTE). En español e inglés.
 
 ## Estructura
 
@@ -9,10 +9,15 @@ Sitio web estático e instalable (PWA) que muestra la deuda del BCRA, la deuda d
   - `bcra.csv`: último Estado Resumido de Activos y Pasivos del BCRA de cada mes, en millones de pesos, con el tipo de cambio A3500.
   - `tesoro.csv`: deuda bruta de la Administración Central por instrumento y moneda (Boletín mensual de deuda), en millones de USD.
   - `vencimientos.csv`: perfil anual de vencimientos de capital del Tesoro (datos trimestrales, hoja A.3.7) y plazos supuestos.
+  - `tipo_cambio.csv`: cotizaciones diarias (oficial, mayorista, blue, MEP, CCL, tarjeta, cripto), piso y techo de la banda y riesgo país.
+  - `pesos.csv`: IPC, IPC núcleo, IPIM, CER, UVA, TAMAR, BADLAR, plazo fijo, base monetaria, depósitos, préstamos y depósitos del Tesoro en el BCRA (mensual).
+  - `actividad.csv`: ingresos, gasto primario, resultados e intereses del SPN (millones de $), EMAE, exportaciones, importaciones y RIPTE (mensual).
+  - `pib.csv`: PIB trimestral real y nominal (anualizado).
   - `ajustes.csv`: **supuestos propios** para reservas netas (swap con China, REPO, swap con EE.UU.). Se editan a mano.
   - `meta.json`: fechas de actualización y archivos de origen.
 - `scripts/update_data.py` — baja los archivos oficiales y regenera los CSV. Si algún control de consistencia falla, no escribe nada.
-- `.github/workflows/update-data.yml` — corre el script los días 8 y 22 de cada mes (y a pedido desde la pestaña Actions) y guarda los cambios.
+- `scripts/update_macro.py` — regenera `tipo_cambio.csv`, `pesos.csv`, `actividad.csv` y `pib.csv` (ArgentinaDatos, API del BCRA, datos.gob.ar, IMIG de Hacienda). Usa `bcra.csv`, así que corre después de `update_data.py`.
+- `.github/workflows/update-data.yml` — corre `update_data.py` los días 8 y 22 de cada mes y `update_macro.py` cada día hábil (y ambos a pedido desde la pestaña Actions), y guarda los cambios.
 
 ## Publicar con GitHub Pages
 

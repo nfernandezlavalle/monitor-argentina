@@ -1,6 +1,6 @@
 /* Service worker: app shell cached for offline use; data fetched fresh when online. */
-const VERSION = 'mda-v1';
-const SHELL = ['./', 'index.html', 'assets/styles.css', 'assets/app.js', 'assets/d3.min.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+const VERSION = 'mda-v2';
+const SHELL = ['./', 'index.html', 'assets/styles.css', 'assets/app.js', 'assets/macro.js', 'assets/d3.min.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

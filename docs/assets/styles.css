@@ -17,6 +17,7 @@
   --radius: 8px;
   --c1: #13284c; --c2: #4a86c8; --c3: #d99a1e; --c4: #2a9d8f; --c5: #c8553d;
   --c6: #7b6fbf; --c7: #8ab9e6; --c8: #b0477a; --c9: #8a94a6;
+  --band: #c9d6ea; --band-line: #4a6a9c;
   --serif: Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
@@ -28,6 +29,7 @@
     --popover: #13203a; --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
     --c1: #8ab9e6; --c2: #4a86c8; --c3: #f0b43c; --c4: #3cc4b2; --c5: #f07a5e;
     --c6: #a99ae6; --c7: #c9def3; --c8: #e07aa8; --c9: #8a94a6;
+    --band: #2a3f63; --band-line: #8ab9e6;
   }
 }
 * { box-sizing: border-box; }
@@ -92,3 +94,13 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sa
 .mda-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
 .mda-footer button { font: inherit; background: var(--navy); color: #fff; border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
 .mda-err { color: var(--bad); font-size: 12px; }
+.mda-legend span[role="button"] { cursor: pointer; user-select: none; }
+.mda-legend span.is-off { opacity: 0.4; text-decoration: line-through; }
+.mda-controls[hidden], .mda-controls label[hidden] { display: none; }
+.mda-tabs { overflow-x: auto; scrollbar-width: none; }
+.mda-tab { white-space: nowrap; }
+@media (max-width: 560px) {
+  .mda-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mda-card { padding: 10px 11px; }
+  .mda-card-value { font-size: 20px; }
+}

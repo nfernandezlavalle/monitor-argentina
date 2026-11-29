@@ -353,7 +353,7 @@ def main():
                  ("convenios_multilaterales_ars", "A01e"), ("titulos_publicos_ars", "A02"), ("letras_intransferibles_ars", "A02b2"),
                  ("adelantos_transitorios_ars", "A03"), ("base_monetaria_ars", "P01"), ("encajes_usd_en_ars", "P03"),
                  ("titulos_bcra_ars", "P08"), ("titulos_bcra_me_ars", "P08a"), ("titulos_bcra_mn_ars", "P08b"),
-                 ("pases_pasivos_ars", "P11"), ("total_activo_ars", "A99"), ("total_pasivo_ars", "P99"), ("patrimonio_neto_ars", "PN")]
+                 ("pases_pasivos_ars", "P11"), ("depositos_gobierno_ars", "P04"), ("total_activo_ars", "A99"), ("total_pasivo_ars", "P99"), ("patrimonio_neto_ars", "PN")]
     out_bcra = []
     for mes, r in bal.items():
         t = on_or_before(tc, r["fecha"])

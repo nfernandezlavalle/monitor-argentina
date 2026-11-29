@@ -11,7 +11,7 @@
       indicator: 'Indicador', breakdown: 'Abrir por', byInstrument: 'Instrumento', byCurrency: 'Moneda', byMaturity: 'Año de vencimiento',
       total: 'Total', category: 'Categoría', amount: 'Monto', share: '% del total',
       methodTitle: 'Metodología, fuentes y advertencias', install: 'Instalar app',
-      footer: 'Datos: BCRA y Secretaría de Finanzas. Los supuestos de reservas netas son propios.',
+      footer: 'Datos: BCRA, INDEC, Secretarías de Finanzas y de Hacienda, y ArgentinaDatos. Los supuestos de reservas netas son propios.',
       unitUSD: 'millones de USD', unitARS: 'billones de $',
       bcraDebt: 'Deuda del BCRA', treasuryDebt: 'Deuda del Tesoro', reserves: 'Reservas internacionales', consolidated: 'Deuda consolidada',
       updated: (d) => 'Datos actualizados al ' + d + '.',
@@ -71,7 +71,7 @@
       indicator: 'Indicator', breakdown: 'Break down by', byInstrument: 'Instrument', byCurrency: 'Currency', byMaturity: 'Maturity year',
       total: 'Total', category: 'Category', amount: 'Amount', share: '% of total',
       methodTitle: 'Methodology, sources and caveats', install: 'Install app',
-      footer: 'Data: BCRA and Argentina\'s Finance Secretariat. Net-reserve assumptions are our own.',
+      footer: 'Data: BCRA, INDEC, Argentina\'s Finance and Treasury Secretariats, and ArgentinaDatos. Net-reserve assumptions are our own.',
       unitUSD: 'USD millions', unitARS: 'ARS trillions',
       bcraDebt: 'Central Bank debt', treasuryDebt: 'Treasury debt', reserves: 'International reserves', consolidated: 'Consolidated debt',
       updated: (d) => 'Data updated as of ' + d + '.',
@@ -139,6 +139,8 @@
   const COLORS = ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6', '--c7', '--c8', '--c9'].map((v) => `var(${v})`);
 
   // ---------- State ----------
+  const TABS = ['resumen', 'composicion', 'tc', 'pesos', 'fiscal'];
+  const MACRO_TABS = ['tc', 'pesos', 'fiscal'];
   const qs = new URLSearchParams(location.search);
   const saved = (() => { try { return JSON.parse(localStorage.getItem('mda-state') || '{}'); } catch (e) { return {}; } })();
   const state = {
@@ -146,7 +148,8 @@
     mes: qs.get('mes') || null, comp: qs.get('comp') || '2023-12',
     moneda: qs.get('moneda') || saved.moneda || 'USD',
     punto: qs.get('punto') || 'bcra', dim: qs.get('dim') || 'instrumento',
-    tab: (location.hash || '').replace('#', '') === 'composicion' ? 'composicion' : 'resumen'
+    per: qs.get('per') || 'milei', val: qs.get('val') || 'nominal',
+    tab: TABS.includes((location.hash || '').replace('#', '')) ? location.hash.replace('#', '') : 'resumen'
   };
   let D = null; // data
 
@@ -165,8 +168,8 @@
 
   function saveState() {
     try { localStorage.setItem('mda-state', JSON.stringify({ lang: state.lang, moneda: state.moneda })); } catch (e) { /* ignore */ }
-    const p = new URLSearchParams({ lang: state.lang, mes: state.mes, comp: state.comp, moneda: state.moneda, punto: state.punto, dim: state.dim });
-    try { history.replaceState(null, '', '?' + p.toString() + (state.tab === 'composicion' ? '#composicion' : '')); } catch (e) { /* sandboxed preview */ }
+    const p = new URLSearchParams({ lang: state.lang, mes: state.mes, comp: state.comp, moneda: state.moneda, punto: state.punto, dim: state.dim, per: state.per, val: state.val });
+    try { history.replaceState(null, '', '?' + p.toString() + (state.tab !== 'resumen' ? '#' + state.tab : '')); } catch (e) { /* sandboxed preview */ }
   }
 
   // ---------- Calculations ----------
@@ -414,9 +417,10 @@
   function renderStatic() {
     document.documentElement.lang = state.lang;
     document.title = tr().title;
-    document.querySelectorAll('[data-i18n]').forEach((n) => { const v = tr()[n.dataset.i18n]; if (typeof v === 'string') n.textContent = v; });
+    const mx = window.MDA_MACRO ? window.MDA_MACRO.text[state.lang] : {};
+    document.querySelectorAll('[data-i18n]').forEach((n) => { const k = n.dataset.i18n; const v = tr()[k] !== undefined ? tr()[k] : mx[k]; if (typeof v === 'string') n.textContent = v; });
     document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === state.lang ? 'true' : 'false'));
-    const ml = document.getElementById('method-list'); ml.replaceChildren(...tr().method.map((x) => el('li', {}, x)));
+    const ml = document.getElementById('method-list'); ml.replaceChildren(...tr().method.concat(mx.method || []).map((x) => el('li', {}, x)));
   }
 
   function fillSelect(sel, values, current, labeler) {
@@ -476,18 +480,24 @@
     document.getElementById('sel-punto').value = state.punto;
     document.getElementById('sel-dim').value = state.dim;
     document.querySelectorAll('.mda-tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === state.tab ? 'true' : 'false'));
-    document.getElementById('panel-resumen').hidden = state.tab !== 'resumen';
-    document.getElementById('panel-composicion').hidden = state.tab !== 'composicion';
+    TABS.forEach((t) => { document.getElementById('panel-' + t).hidden = state.tab !== t; });
+    const macro = MACRO_TABS.includes(state.tab);
+    document.getElementById('debt-controls').hidden = macro;
+    document.getElementById('macro-controls').hidden = !macro;
+    document.getElementById('sel-per').value = state.per;
+    document.getElementById('sel-val').value = state.val;
+    document.getElementById('val-wrap').hidden = state.tab === 'tc';
     if (D.meta && D.meta.actualizado) document.getElementById('updated').textContent = tr().updated(D.meta.actualizado);
     renderResumen();
     if (state.tab === 'composicion') renderComposicion();
+    if (macro && window.MDA_MACRO) window.MDA_MACRO.render(state.tab);
     saveState();
   }
 
   // ---------- Events ----------
   function bind() {
     const on = (id, key) => document.getElementById(id).addEventListener('change', (e) => { state[key] = e.target.value; render(); });
-    on('sel-mes', 'mes'); on('sel-comp', 'comp'); on('sel-moneda', 'moneda'); on('sel-punto', 'punto'); on('sel-dim', 'dim');
+    on('sel-mes', 'mes'); on('sel-comp', 'comp'); on('sel-moneda', 'moneda'); on('sel-punto', 'punto'); on('sel-dim', 'dim'); on('sel-per', 'per'); on('sel-val', 'val');
     document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { state.lang = b.dataset.lang; render(); }));
     document.querySelectorAll('.mda-tab').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.tab; render(); }));
     let w = window.innerWidth;
@@ -504,6 +514,7 @@
     bind();
     try {
       const v = Date.now().toString().slice(0, -5);
+      const macroLoad = window.MDA_MACRO ? window.MDA_MACRO.load(v).catch((e) => console.error(e)) : Promise.resolve();
       const [bcra, tesoro, ajustes, venc, meta] = await Promise.all([
         d3.csv('data/bcra.csv?v=' + v), d3.csv('data/tesoro.csv?v=' + v), d3.csv('data/ajustes.csv?v=' + v), d3.csv('data/vencimientos.csv?v=' + v),
         d3.json('data/meta.json?v=' + v).catch(() => ({}))
@@ -513,6 +524,7 @@
       const lastT = tesoro.length ? tesoro[tesoro.length - 1].mes : null;
       if (!state.mes || !D.serie.some((r) => r.mes === state.mes)) state.mes = lastT && D.serie.some((r) => r.mes === lastT) ? lastT : D.serie[D.serie.length - 1].mes;
       if (!D.serie.some((r) => r.mes === state.comp)) state.comp = D.serie[0].mes;
+      await macroLoad;
       render();
     } catch (e) {
       document.getElementById('lead').replaceChildren(el('span', { class: 'mda-err' }, tr().loadError));
@@ -520,5 +532,6 @@
     }
     try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not available */ }
   }
-  boot();
+  window.MDA = { state: state, tr: tr, el: el, nf: nf, tooltip: tooltip, measure: measure, COLORS: COLORS };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
 })();
