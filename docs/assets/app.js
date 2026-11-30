@@ -22,7 +22,7 @@
       sec: {
         bcra: ['1. Deuda del BCRA', 'Pasivos remunerados del Banco Central: los títulos que emite (LELIQ hasta 2024, BOPREAL hoy) y los pases pasivos. No incluye la base monetaria ni los encajes.'],
         tesoro: ['2. Deuda del Tesoro', 'Deuda bruta de la Administración Central según la Secretaría de Finanzas. Incluye la deuda del Tesoro que está en manos del BCRA.'],
-        reservas: ['3. Reservas internacionales', 'Las netas restan a las brutas los encajes en dólares de los bancos, el swap con China, los REPO con bancos internacionales y el swap con EE.UU. activado. Abajo podés ver y cambiar qué se resta.'],
+        reservas: ['3. Reservas internacionales', 'Por defecto, las netas restan a las brutas los encajes en dólares de los bancos, el swap con China, los REPO con bancos internacionales y el swap con EE.UU. activado. Debajo del gráfico podés elegir qué se resta.'],
         consolidada: ['4. Deuda consolidada', 'Deuda del Tesoro más deuda del BCRA, menos los títulos y adelantos del Tesoro que el BCRA tiene en cartera (a su valor en el balance del BCRA).']
       },
       m: {
@@ -84,7 +84,7 @@
       sec: {
         bcra: ['1. Central Bank (BCRA) debt', 'Interest-bearing liabilities of the Central Bank: the securities it issues (LELIQ until 2024, BOPREAL today) and reverse repos. Excludes the monetary base and bank reserve requirements.'],
         tesoro: ['2. Treasury debt', 'Gross debt of the central administration according to the Finance Secretariat. Includes Treasury debt held by the Central Bank.'],
-        reservas: ['3. International reserves', 'Net reserves subtract from gross reserves banks\' USD reserve requirements, the China swap, repos with international banks and any activated US Treasury swap. See and change what is subtracted below.'],
+        reservas: ['3. International reserves', 'By default, net reserves subtract from gross reserves banks\' USD reserve requirements, the China swap, repos with international banks and any activated US Treasury swap. Pick what is subtracted below the chart.'],
         consolidada: ['4. Consolidated debt', 'Treasury debt plus Central Bank debt, minus the Treasury securities and advances the Central Bank holds (at their Central Bank book value).']
       },
       m: {
@@ -144,6 +144,7 @@
 
   // ---------- State ----------
   // Views (leaf pages) grouped under the four landing groups
+  const RN_KEYS = ['encajes', 'swap_china', 'repo', 'swap_eeuu', 'otros', 'bopreal'];
   const TABS = ['inicio', 'actividad', 'tc', 'reservas', 'resumen', 'composicion', 'fiscal', 'pesos'];
   const MACRO_TABS = ['actividad', 'tc', 'pesos', 'fiscal'];
   const DEBT_TABS = ['resumen', 'composicion', 'reservas'];
@@ -156,6 +157,7 @@
     mes: qs.get('mes') || null, comp: qs.get('comp') || '2023-12',
     moneda: qs.get('moneda') || saved.moneda || 'USD',
     punto: qs.get('punto') || 'bcra', dim: qs.get('dim') || 'instrumento',
+    rn: new Set((qs.get('rn') || 'encajes,swap_china,repo,swap_eeuu,otros').split(',').filter((k) => RN_KEYS.includes(k))),
     per: ['12', '24', 'milei', 'all'].includes(qs.get('per')) ? qs.get('per') : 'all', val: qs.get('val') || 'nominal',
     tab: TABS.includes((location.hash || '').replace('#', '')) ? location.hash.replace('#', '') : 'inicio'
   };
@@ -176,7 +178,7 @@
 
   function saveState() {
     try { localStorage.setItem('mda-state', JSON.stringify({ lang: state.lang, moneda: state.moneda })); } catch (e) { /* ignore */ }
-    const p = new URLSearchParams({ lang: state.lang, mes: state.mes, comp: state.comp, moneda: state.moneda, punto: state.punto, dim: state.dim, per: state.per, val: state.val });
+    const p = new URLSearchParams({ lang: state.lang, mes: state.mes, comp: state.comp, moneda: state.moneda, punto: state.punto, dim: state.dim, per: state.per, val: state.val, rn: [...state.rn].join(',') });
     try { history.replaceState(null, '', '?' + p.toString() + (state.tab !== 'inicio' ? '#' + state.tab : '')); } catch (e) { /* sandboxed preview */ }
   }
 
@@ -193,7 +195,8 @@
       const tesLocal = t ? num(t.moneda_local_usd) : null;
       const letras = t ? add(num(t.letras_mlp_usd), num(t.letras_cp_usd)) : null;
       const brutas = usd(num(b.reservas_ars));
-      const restas = add(usd(num(b.encajes_usd_en_ars)), num(a.swap_china_usd) || 0, num(a.repo_usd) || 0, num(a.swap_eeuu_usd) || 0, num(a.otros_usd) || 0);
+      const comp = { encajes: usd(num(b.encajes_usd_en_ars)), swap_china: num(a.swap_china_usd) || 0, repo: num(a.repo_usd) || 0, swap_eeuu: num(a.swap_eeuu_usd) || 0, otros: num(a.otros_usd) || 0, bopreal: usd(num(b.titulos_bcra_me_ars)) || 0 };
+      const restas = comp.encajes === null ? null : RN_KEYS.reduce((acc, k) => acc + (state.rn.has(k) ? comp[k] || 0 : 0), 0);
       const netas = brutas === null || restas === null ? null : brutas - restas;
       const tenencias = usd(add(num(b.titulos_publicos_ars), num(b.adelantos_transitorios_ars)));
       const suma = tes === null ? null : tes + bcraDeuda;
@@ -201,8 +204,7 @@
       const vals = { bcra_deuda: bcraDeuda, bcra_titulos: titulos, bcra_pases: pases, tesoro: tes, tesoro_local: tesLocal, letras: letras, res_brutas: brutas, res_netas: netas, res_restas: restas, consolidada: consolidada, suma: suma, tenencias: tenencias };
       const row = { mes: b.mes, tc: tc, d: parseM(b.mes),
         // net-reserve components, USD millions
-        rn_brutas: brutas, rn_encajes: usd(num(b.encajes_usd_en_ars)), rn_swap_china: num(a.swap_china_usd) || 0, rn_repo: num(a.repo_usd) || 0,
-        rn_swap_eeuu: num(a.swap_eeuu_usd) || 0, rn_otros: num(a.otros_usd) || 0, rn_bopreal: usd(num(b.titulos_bcra_me_ars)) };
+        rn_brutas: brutas, rn_encajes: comp.encajes, rn_swap_china: comp.swap_china, rn_repo: comp.repo, rn_swap_eeuu: comp.swap_eeuu, rn_otros: comp.otros, rn_bopreal: usd(num(b.titulos_bcra_me_ars)) };
       Object.keys(vals).forEach((k) => { row[k + '_usd'] = vals[k]; row[k + '_ars'] = vals[k] === null ? null : (vals[k] * tc) / 1e6; });
       return row;
     });
@@ -293,11 +295,12 @@
         push('divisasYOtros', 'res', deArs(num(b.reservas_ars) - num(b.oro_ars)));
       } else {
         const plazo = (g) => { const v = D.venc.find((x) => x.entidad === 'Reservas' && x.grupo === g); return v ? v.anio : 'Sin dato'; };
-        push(plazo('Encajes en USD'), 'g_Encajes en USD', deArs(num(b.encajes_usd_en_ars)));
-        push(plazo('REPO con bancos internacionales'), 'g_REPO con bancos internacionales', deUsd(num(a.repo_usd) || 0));
-        push(plazo('Swap con China'), 'g_Swap con China', deUsd(num(a.swap_china_usd) || 0));
-        push(plazo('Swap con el Tesoro de EE.UU.'), 'g_Swap con el Tesoro de EE.UU.', deUsd(num(a.swap_eeuu_usd) || 0));
-        push('Sin dato', 'g_otros', deUsd(num(a.otros_usd) || 0));
+        if (state.rn.has('encajes')) push(plazo('Encajes en USD'), 'g_Encajes en USD', deArs(num(b.encajes_usd_en_ars)));
+        if (state.rn.has('repo')) push(plazo('REPO con bancos internacionales'), 'g_REPO con bancos internacionales', deUsd(num(a.repo_usd) || 0));
+        if (state.rn.has('swap_china')) push(plazo('Swap con China'), 'g_Swap con China', deUsd(num(a.swap_china_usd) || 0));
+        if (state.rn.has('swap_eeuu')) push(plazo('Swap con el Tesoro de EE.UU.'), 'g_Swap con el Tesoro de EE.UU.', deUsd(num(a.swap_eeuu_usd) || 0));
+        if (state.rn.has('otros')) push('Sin dato', 'g_otros', deUsd(num(a.otros_usd) || 0));
+        if (state.rn.has('bopreal')) push('Sin dato', 'g_bopreal', deArs(num(b.titulos_bcra_me_ars)));
       }
     } else {
       tesoroItems(p.dim, true);
@@ -504,6 +507,7 @@
       s.append(chart);
       panel.append(s);
       lineChart(chart, sec.series, 'debt-' + sec.id);
+      if (sec.id === 'reservas' && window.MDA_MACRO && window.MDA_MACRO.rnToggles) window.MDA_MACRO.rnToggles(s);
     });
     const c = C.consolidada;
     document.getElementById('lead').textContent = tr().lead(mesLabel(state.mes), fmt(c.actual), unit(), c.var !== null && c.var < 0 ? tr().down : tr().up, fmt(c.var === null ? null : Math.abs(c.var)), mesLabel(state.comp), fmt(C.res_netas.actual));
@@ -598,11 +602,18 @@
     }
     try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not available */ }
   }
+  // Toggle a net-reserve item: rebuild the series so every card, chart and the lead use the same measure
+  function setRn(k, on) {
+    if (on) state.rn.add(k); else state.rn.delete(k);
+    D.serie = buildSerie(D.bcra, D.tesoro, D.ajustes);
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  }
+  function resetRn() { state.rn = new Set(['encajes', 'swap_china', 'repo', 'swap_eeuu', 'otros']); setRn('encajes', true); }
   function go(tab, anchor) {
     state.tab = tab; render();
     const target = anchor ? document.getElementById(anchor) : document.querySelector('.mda-tabs');
     if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
   }
-  window.MDA = { state: state, tr: tr, el: el, nf: nf, tooltip: tooltip, measure: measure, COLORS: COLORS, data: () => D, go: go, rangeBar: rangeBar, clip: clip };
+  window.MDA = { state: state, tr: tr, el: el, nf: nf, tooltip: tooltip, measure: measure, COLORS: COLORS, data: () => D, go: go, rangeBar: rangeBar, clip: clip, setRn: setRn, resetRn: resetRn, RN_KEYS: RN_KEYS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
 })();

@@ -182,3 +182,6 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sa
 .mda-wf-label.is-total { font-weight: 700; }
 .mda-wf-value { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .mda-chart.mda-wf { min-height: 0; height: auto; }
+
+.mda-rn { margin-top: 10px; }
+.mda-rn-head { font-size: 13px; font-weight: 600; color: var(--fg); margin: 0 0 8px; }
