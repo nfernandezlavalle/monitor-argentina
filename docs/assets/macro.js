@@ -442,9 +442,9 @@
   const RNX = {
     es: {
       title: 'Composición de las reservas netas',
-      head: 'Qué se resta de las brutas para llegar a las netas (desmarcá para no restarlo)',
+      head: 'Se resta para llegar a las netas',
       def2: 'Cómo se llega de las reservas brutas a las netas con los conceptos marcados arriba, y cómo evolucionó cada pasivo.',
-      brutas: 'Reservas brutas', netas: 'Reservas netas', restas: 'Total restado', mes: (m) => 'Mes: ' + m, oficial: 'dato del balance del BCRA', supuesto: 'supuesto propio', reset: 'Volver al criterio del sitio',
+      brutas: 'Reservas brutas', netas: 'Reservas netas', restas: 'Total restado', mes: (m) => 'Mes: ' + m, oficial: 'dato del balance del BCRA', supuesto: 'supuesto propio', reset: 'Restablecer',
       wf: 'De brutas a netas', serie: 'Brutas y netas en el tiempo', pasivos: 'Pasivos que se restan', unit: 'millones de USD',
       items: {
         encajes: ['Encajes en dólares de los bancos', 'Dólares de los depósitos que los bancos dejan en el BCRA; son de los ahorristas.'],
@@ -457,9 +457,9 @@
     },
     en: {
       title: 'Net reserves breakdown',
-      head: 'What is subtracted from gross to reach net (untick to leave it out)',
+      head: 'Subtracted to reach net',
       def2: 'How gross reserves become net reserves with the items ticked above, and how each liability evolved.',
-      brutas: 'Gross reserves', netas: 'Net reserves', restas: 'Total subtracted', mes: (m) => 'Month: ' + m, oficial: 'Central Bank balance sheet', supuesto: 'our assumption', reset: 'Back to the site\'s measure',
+      brutas: 'Gross reserves', netas: 'Net reserves', restas: 'Total subtracted', mes: (m) => 'Month: ' + m, oficial: 'Central Bank balance sheet', supuesto: 'our assumption', reset: 'Reset',
       wf: 'From gross to net', serie: 'Gross and net over time', pasivos: 'Liabilities subtracted', unit: 'USD millions',
       items: {
         encajes: ['Banks\' USD reserve requirements', 'Depositors\' dollars that banks keep at the Central Bank.'],
@@ -501,20 +501,20 @@
     const DD = M.data(); const S = DD.serie;
     const row = S.find((r) => r.mes === M.state.mes) || S[S.length - 1];
     const box = M.el('div', { class: 'mda-rn' }, M.el('p', { class: 'mda-rn-head' }, t.head + ' · ' + t.mes(mesLbl(row.d)) + ', ' + t.unit));
-    const list = M.el('div', { class: 'mda-rn-list' });
+    const list = M.el('div', { class: 'mda-rn-chips' });
     RN_ITEMS.forEach((k) => {
       const [lab, desc] = t.items[k];
       const v = row['rn_' + k];
       const cb = M.el('input', { type: 'checkbox' }); cb.checked = M.state.rn.has(k);
       cb.addEventListener('change', () => M.setRn(k, cb.checked));
       const sw = M.el('i', { class: 'mda-rn-sw' }); sw.style.background = RN_COL[k];
-      list.append(M.el('label', { class: 'mda-rn-item' + (M.state.rn.has(k) ? ' is-on' : '') }, cb, sw,
-        M.el('span', { class: 'mda-rn-txt' }, M.el('span', { class: 'mda-rn-name' }, lab), M.el('span', { class: 'mda-rn-desc' }, desc + ' · ' + (RN_SRC[k] === 'oficial' ? t.oficial : t.supuesto))),
-        M.el('span', { class: 'mda-rn-val' }, v === null || v === undefined ? '—' : M.nf(0).format(v))));
+      list.append(M.el('label', { class: 'mda-rn-chip' + (M.state.rn.has(k) ? ' is-on' : ''), title: desc + ' (' + (RN_SRC[k] === 'oficial' ? t.oficial : t.supuesto) + ')' }, cb, sw,
+        M.el('span', { class: 'mda-rn-name' }, lab), M.el('span', { class: 'mda-rn-val' }, v === null || v === undefined ? '—' : M.nf(0).format(v))));
     });
-    const reset = M.el('button', { type: 'button', class: 'mda-range-btn' }, t.reset);
+    const reset = M.el('button', { type: 'button', class: 'mda-rn-resetbtn' }, t.reset);
     reset.addEventListener('click', () => M.resetRn());
-    box.append(list, M.el('div', { class: 'mda-rn-reset' }, reset));
+    list.append(reset);
+    box.append(list);
     host.append(box);
   }
 
