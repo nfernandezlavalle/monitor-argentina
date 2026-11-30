@@ -22,7 +22,7 @@
       sec: {
         bcra: ['1. Deuda del BCRA', 'Pasivos remunerados del Banco Central: los títulos que emite (LELIQ hasta 2024, BOPREAL hoy) y los pases pasivos. No incluye la base monetaria ni los encajes.'],
         tesoro: ['2. Deuda del Tesoro', 'Deuda bruta de la Administración Central según la Secretaría de Finanzas. Incluye la deuda del Tesoro que está en manos del BCRA.'],
-        reservas: ['3. Reservas internacionales', 'Las netas restan a las brutas los encajes en dólares de los bancos, el swap con China, los REPO con bancos internacionales y el swap con EE.UU. activado. Esos montos son supuestos.'],
+        reservas: ['3. Reservas internacionales', 'Las netas restan a las brutas los encajes en dólares de los bancos, el swap con China, los REPO con bancos internacionales y el swap con EE.UU. activado. Abajo podés ver y cambiar qué se resta.'],
         consolidada: ['4. Deuda consolidada', 'Deuda del Tesoro más deuda del BCRA, menos los títulos y adelantos del Tesoro que el BCRA tiene en cartera (a su valor en el balance del BCRA).']
       },
       m: {
@@ -84,7 +84,7 @@
       sec: {
         bcra: ['1. Central Bank (BCRA) debt', 'Interest-bearing liabilities of the Central Bank: the securities it issues (LELIQ until 2024, BOPREAL today) and reverse repos. Excludes the monetary base and bank reserve requirements.'],
         tesoro: ['2. Treasury debt', 'Gross debt of the central administration according to the Finance Secretariat. Includes Treasury debt held by the Central Bank.'],
-        reservas: ['3. International reserves', 'Net reserves subtract from gross reserves banks\' USD reserve requirements, the China swap, repos with international banks and any activated US Treasury swap. Those amounts are assumptions.'],
+        reservas: ['3. International reserves', 'Net reserves subtract from gross reserves banks\' USD reserve requirements, the China swap, repos with international banks and any activated US Treasury swap. See and change what is subtracted below.'],
         consolidada: ['4. Consolidated debt', 'Treasury debt plus Central Bank debt, minus the Treasury securities and advances the Central Bank holds (at their Central Bank book value).']
       },
       m: {
@@ -199,7 +199,10 @@
       const suma = tes === null ? null : tes + bcraDeuda;
       const consolidada = suma === null ? null : suma - tenencias;
       const vals = { bcra_deuda: bcraDeuda, bcra_titulos: titulos, bcra_pases: pases, tesoro: tes, tesoro_local: tesLocal, letras: letras, res_brutas: brutas, res_netas: netas, res_restas: restas, consolidada: consolidada, suma: suma, tenencias: tenencias };
-      const row = { mes: b.mes, tc: tc, d: parseM(b.mes) };
+      const row = { mes: b.mes, tc: tc, d: parseM(b.mes),
+        // net-reserve components, USD millions
+        rn_brutas: brutas, rn_encajes: usd(num(b.encajes_usd_en_ars)), rn_swap_china: num(a.swap_china_usd) || 0, rn_repo: num(a.repo_usd) || 0,
+        rn_swap_eeuu: num(a.swap_eeuu_usd) || 0, rn_otros: num(a.otros_usd) || 0, rn_bopreal: usd(num(b.titulos_bcra_me_ars)) };
       Object.keys(vals).forEach((k) => { row[k + '_usd'] = vals[k]; row[k + '_ars'] = vals[k] === null ? null : (vals[k] * tc) / 1e6; });
       return row;
     });
@@ -550,6 +553,7 @@
     document.getElementById('val-wrap').hidden = state.tab === 'tc' || state.tab === 'actividad';
     if (D.meta && D.meta.actualizado) document.getElementById('updated').textContent = tr().updated(D.meta.actualizado);
     renderResumen();
+    if (state.tab === 'reservas' && window.MDA_MACRO && window.MDA_MACRO.renderReservas) window.MDA_MACRO.renderReservas(document.getElementById('panel-reservas'));
     if (state.tab === 'composicion') renderComposicion();
     if (macro && window.MDA_MACRO) window.MDA_MACRO.render(state.tab);
     if (home && window.MDA_LANDING) window.MDA_LANDING.render();

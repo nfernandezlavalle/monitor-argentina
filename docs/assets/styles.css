@@ -165,3 +165,20 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sa
 .mda-range-btn:focus-visible { outline: 2px solid var(--c2); outline-offset: 1px; }
 .mda-range-date { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); margin-left: 6px; }
 .mda-range-date input { font: inherit; font-size: 12px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); }
+
+/* Net reserves breakdown */
+.mda-sub { font-size: 14px; font-weight: 600; color: var(--fg); margin: 14px 0 4px; }
+.mda-rn-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; }
+.mda-rn-item { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); cursor: pointer; opacity: .65; transition: opacity .15s ease; }
+.mda-rn-item.is-on { opacity: 1; }
+.mda-rn-item input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.mda-rn-sw { width: 10px; height: 10px; border-radius: 2px; }
+.mda-rn-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.mda-rn-name { font-weight: 600; font-size: 13.5px; color: var(--fg); }
+.mda-rn-desc { font-size: 12px; color: var(--muted); }
+.mda-rn-val { font-family: var(--serif); font-size: 18px; font-variant-numeric: tabular-nums; color: var(--fg); }
+.mda-rn-reset { margin: 8px 0 4px; }
+.mda-wf-label { font-size: 12px; fill: var(--fg); }
+.mda-wf-label.is-total { font-weight: 700; }
+.mda-wf-value { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.mda-chart.mda-wf { min-height: 0; height: auto; }

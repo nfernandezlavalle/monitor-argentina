@@ -436,11 +436,126 @@
     tsChart(chartBox(s), [{ key: 'ripte_real', label: L('ripte_real') + ' (100 = ' + (M.state.lang === 'es' ? 'inicio del gráfico' : 'chart start') + ')', color: C[0], pts: pts(V, 'ripte_real'), rebase: true }], { fmt: f(1), tick: f(0) });
   }
 
+
+  // ---------- Reservas netas: composition with toggles ----------
+  const RN_ITEMS = ['encajes', 'swap_china', 'repo', 'swap_eeuu', 'otros', 'bopreal'];
+  const RN_ON = new Set(['encajes', 'swap_china', 'repo', 'swap_eeuu', 'otros']); // default = site's net reserves
+  const RNX = {
+    es: {
+      title: 'Composición de las reservas netas',
+      def: 'Partimos de las reservas brutas y restamos los pasivos en dólares que no son de libre disponibilidad. Marcá o desmarcá cada concepto para armar tu propio cálculo; las tarjetas y los gráficos se actualizan al instante. Por defecto se usa el mismo criterio que el resto del sitio.',
+      brutas: 'Reservas brutas', netas: 'Reservas netas (tu cálculo)', restas: 'Total restado', mes: (m) => 'Mes: ' + m, oficial: 'dato del balance del BCRA', supuesto: 'supuesto propio', reset: 'Volver al criterio del sitio',
+      wf: 'De brutas a netas', serie: 'Brutas y netas en el tiempo', pasivos: 'Pasivos que se restan', unit: 'millones de USD',
+      items: {
+        encajes: ['Encajes en dólares de los bancos', 'Dólares de los depósitos que los bancos dejan en el BCRA; son de los ahorristas.'],
+        swap_china: ['Swap con China', 'Línea en yuanes con el Banco Popular de China; se resta el total, activado o no.'],
+        repo: ['REPO con bancos internacionales', 'Préstamos de bancos con garantía de bonos, que hay que devolver.'],
+        swap_eeuu: ['Swap con el Tesoro de EE.UU.', 'Monto activado de la línea con EE.UU. (en cero hasta tener fechas firmes).'],
+        otros: ['Otros pasivos de corto plazo', 'Otros compromisos en dólares, si los hubiera.'],
+        bopreal: ['BOPREAL', 'Bonos del BCRA en dólares para importadores. Algunos analistas también los restan. El balance los separa recién desde 2026.']
+      }
+    },
+    en: {
+      title: 'Net reserves breakdown',
+      def: 'We start from gross reserves and subtract dollar liabilities that are not freely available. Tick or untick each item to build your own measure; cards and charts update instantly. By default it matches the rest of the site.',
+      brutas: 'Gross reserves', netas: 'Net reserves (your measure)', restas: 'Total subtracted', mes: (m) => 'Month: ' + m, oficial: 'Central Bank balance sheet', supuesto: 'our assumption', reset: 'Back to the site\'s measure',
+      wf: 'From gross to net', serie: 'Gross and net over time', pasivos: 'Liabilities subtracted', unit: 'USD millions',
+      items: {
+        encajes: ['Banks\' USD reserve requirements', 'Depositors\' dollars that banks keep at the Central Bank.'],
+        swap_china: ['China swap', 'Yuan line with the People\'s Bank of China; the full amount is subtracted, activated or not.'],
+        repo: ['Repos with international banks', 'Bond-backed bank loans that must be repaid.'],
+        swap_eeuu: ['US Treasury swap', 'Activated amount of the US line (zero until firm dates are known).'],
+        otros: ['Other short-term liabilities', 'Other dollar commitments, if any.'],
+        bopreal: ['BOPREAL', 'Central Bank dollar bonds for importers. Some analysts also subtract them. The balance sheet separates them only from 2026.']
+      }
+    }
+  };
+  const RN_SRC = { encajes: 'oficial', swap_china: 'supuesto', repo: 'supuesto', swap_eeuu: 'supuesto', otros: 'supuesto', bopreal: 'oficial' };
+  const RN_COL = { encajes: 'var(--c2)', swap_china: 'var(--c5)', repo: 'var(--c3)', swap_eeuu: 'var(--c6)', otros: 'var(--c9)', bopreal: 'var(--c8)' };
+
+  function waterfall(container, steps) {
+    container.replaceChildren();
+    const W = Math.max(280, container.clientWidth || 600), bh = 22, lab = 18, gap = 10, row = lab + bh + gap;
+    const m = { t: 2, r: 70, b: 2, l: 2 };
+    const H = m.t + m.b + steps.length * row - gap;
+    const svg = d3.select(container).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', steps.map((st) => st.label + ' ' + M.nf(0).format(st.v)).join(', '));
+    const lo = Math.min(0, d3.min(steps, (st) => Math.min(st.a, st.b))), hi = d3.max(steps, (st) => Math.max(st.a, st.b));
+    const x = d3.scaleLinear().domain([lo, hi]).range([m.l, W - m.r]);
+    steps.forEach((st, i) => {
+      const y = m.t + i * row;
+      const x0 = x(Math.min(st.a, st.b));
+      const tl = svg.append('text').attr('x', st.total ? m.l : x0).attr('y', y + 12).attr('text-anchor', 'start').attr('class', 'mda-wf-label' + (st.total ? ' is-total' : '')).text(st.label);
+      const tw = tl.node().getComputedTextLength ? tl.node().getComputedTextLength() : 0;
+      if (!st.total && x0 + tw > W - 2) tl.attr('x', Math.max(m.l + tw, x(Math.max(st.a, st.b)))).attr('text-anchor', 'end');
+      svg.append('rect').attr('x', x0).attr('y', y + lab).attr('width', Math.max(1.5, Math.abs(x(st.b) - x(st.a)))).attr('height', bh).attr('rx', 3).style('fill', st.color);
+      svg.append('text').attr('x', x(Math.max(st.a, st.b)) + 6).attr('y', y + lab + bh / 2).attr('dy', '0.35em').attr('class', 'mda-wf-value').text((st.total ? '' : '−') + M.nf(0).format(Math.abs(st.v)));
+      if (i < steps.length - 1) svg.append('line').attr('x1', x(st.b)).attr('x2', x(st.b)).attr('y1', y + lab + bh).attr('y2', y + row + lab).style('stroke', 'var(--axis)').style('stroke-dasharray', '2 2');
+    });
+    if (lo < 0) svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--axis)');
+  }
+
+  function renderReservas(panel) {
+    let sec = document.getElementById('sec-reservasNetas');
+    if (!sec) { sec = M.el('section', { class: 'mda-section', id: 'sec-reservasNetas' }); panel.append(sec); }
+    const t = RNX[M.state.lang];
+    const DD = M.data();
+    const S = DD.serie;
+    const row = S.find((r) => r.mes === M.state.mes) || S[S.length - 1];
+    const net = (r) => (r.rn_brutas === null ? null : r.rn_brutas - RN_ITEMS.reduce((acc, k) => acc + (RN_ON.has(k) ? r['rn_' + k] || 0 : 0), 0));
+    const redraw = () => renderReservas(panel);
+    sec.replaceChildren(M.el('h2', {}, t.title), M.el('p', { class: 'mda-def' }, t.def));
+    // toggles
+    const list = M.el('div', { class: 'mda-rn-list' });
+    RN_ITEMS.forEach((k) => {
+      const [lab, desc] = t.items[k];
+      const v = row['rn_' + k];
+      const cb = M.el('input', { type: 'checkbox' }); cb.checked = RN_ON.has(k);
+      cb.addEventListener('change', () => { if (cb.checked) RN_ON.add(k); else RN_ON.delete(k); redraw(); });
+      const sw = M.el('i', { class: 'mda-rn-sw' }); sw.style.background = RN_COL[k];
+      const item = M.el('label', { class: 'mda-rn-item' + (RN_ON.has(k) ? ' is-on' : '') }, cb, sw,
+        M.el('span', { class: 'mda-rn-txt' }, M.el('span', { class: 'mda-rn-name' }, lab), M.el('span', { class: 'mda-rn-desc' }, desc + ' · ' + (RN_SRC[k] === 'oficial' ? t.oficial : t.supuesto))),
+        M.el('span', { class: 'mda-rn-val' }, v === null || v === undefined ? '—' : M.nf(0).format(v)));
+      list.append(item);
+    });
+    const reset = M.el('button', { type: 'button', class: 'mda-range-btn' }, t.reset);
+    reset.addEventListener('click', () => { RN_ON.clear(); ['encajes', 'swap_china', 'repo', 'swap_eeuu', 'otros'].forEach((k) => RN_ON.add(k)); redraw(); });
+    sec.append(M.el('p', { class: 'mda-def' }, t.mes(mesLbl(row.d)) + ' · ' + t.unit), list, M.el('div', { class: 'mda-rn-reset' }, reset));
+    // cards
+    const tot = RN_ITEMS.reduce((acc, k) => acc + (RN_ON.has(k) ? row['rn_' + k] || 0 : 0), 0);
+    const n = net(row);
+    cards(sec, [
+      card(t.brutas, f(0)(row.rn_brutas), t.unit),
+      card(t.restas, f(0)(tot), t.unit),
+      card(t.netas, f(0)(n), t.unit, null, n !== null && n < 0 ? 'is-bad' : null)
+    ]);
+    // waterfall
+    const steps = [{ label: t.brutas, a: 0, b: row.rn_brutas, v: row.rn_brutas, color: 'var(--accent)', total: true }];
+    let lvl = row.rn_brutas;
+    RN_ITEMS.filter((k) => RN_ON.has(k) && row['rn_' + k]).forEach((k) => { const v = row['rn_' + k]; steps.push({ label: t.items[k][0], a: lvl, b: lvl - v, v: v, color: RN_COL[k] }); lvl -= v; });
+    steps.push({ label: t.netas, a: 0, b: lvl, v: lvl, color: lvl < 0 ? 'var(--c5)' : 'var(--c4)', total: true });
+    sec.append(M.el('h3', { class: 'mda-sub' }, t.wf));
+    const wf = M.el('div', { class: 'mda-chart mda-wf' }); sec.append(wf); waterfall(wf, steps);
+    // time series
+    sec.append(M.el('h3', { class: 'mda-sub' }, t.serie));
+    const c1 = M.el('div', { class: 'mda-chart' }); c1.dataset.id = 'rn-serie'; sec.append(c1);
+    tsChart(c1, [
+      { key: 'rn_brutas', label: t.brutas, color: 'var(--accent)', pts: S.map((r) => ({ d: r.d, v: r.rn_brutas })) },
+      { key: 'rn_netas', label: t.netas, color: 'var(--c4)', pts: S.map((r) => ({ d: r.d, v: net(r) })), w: 2.6 }
+    ], { fmt: f(0), zero: true });
+    const on = RN_ITEMS.filter((k) => RN_ON.has(k));
+    if (on.length) {
+      sec.append(M.el('h3', { class: 'mda-sub' }, t.pasivos));
+      const c2 = M.el('div', { class: 'mda-chart' }); c2.dataset.id = 'rn-pasivos'; sec.append(c2);
+      tsChart(c2, on.map((k) => ({ key: 'rn_' + k, label: t.items[k][0], color: RN_COL[k], pts: S.map((r) => ({ d: r.d, v: r['rn_' + k] === undefined ? null : r['rn_' + k] })) })), { fmt: f(0), zero: true });
+    }
+  }
+
   // ---------- Public ----------
   window.MDA_MACRO = {
     text: X,
     load: load,
     ready: () => !!D.ok,
+    renderReservas: renderReservas,
     data: () => (D.ok ? D : null),
     render(tab) {
       const panel = document.getElementById('panel-' + tab);
