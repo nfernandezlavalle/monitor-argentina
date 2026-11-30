@@ -17,7 +17,7 @@
         fxBrecha: ['Brecha cambiaria', 'Diferencia porcentual de cada dólar contra el mayorista.'],
         fxRiesgo: ['Riesgo país', 'Sobretasa que pagan los bonos argentinos en dólares sobre los del Tesoro de EE.UU. (índice EMBI de JP Morgan), en puntos básicos: 100 puntos = 1 punto porcentual.'],
         inflacion: ['Inflación', 'Variación mensual de los precios al consumidor (IPC nivel general y núcleo, que excluye estacionales y regulados) y de los precios mayoristas (IPIM), según el INDEC.'],
-        indices: ['UVA y CER', 'Índices que ajustan créditos hipotecarios (UVA) y bonos y plazos fijos (CER) por la inflación pasada. Se muestran con base 100 al inicio del período.'],
+        indices: ['UVA y CER', 'Índices que ajustan créditos hipotecarios (UVA) y bonos y plazos fijos (CER) por la inflación pasada. Se muestran con base 100 al inicio del gráfico.'],
         tasas: ['Tasas de interés', 'Tasas nominales anuales (TNA) promedio del mes. TAMAR: depósitos de más de $1.000 millones en bancos privados. BADLAR: depósitos de más de $1 millón en bancos privados. Plazo fijo: tasa a 30 días del total de bancos.'],
         dinero: ['Dinero y crédito', 'Saldos a fin de mes. Base monetaria: billetes y monedas más las cuentas de los bancos en el BCRA. Depósitos y préstamos al sector privado no financiero en pesos y en dólares.'],
         dineroUsd: ['Depósitos y préstamos en dólares', 'Saldos a fin de mes, en millones de USD.'],
@@ -27,7 +27,7 @@
         actividad: ['Actividad económica', 'EMAE: estimador mensual de actividad del INDEC, desestacionalizado. PIB: trimestral, a precios de 2004; el gráfico muestra el crecimiento contra el mismo trimestre del año anterior.'],
         pib: ['Crecimiento del PIB', 'Variación interanual del PIB trimestral a precios constantes.'],
         comercio: ['Comercio exterior', 'Exportaciones e importaciones de bienes por mes, en millones de USD (INDEC, ICA). Las barras son el saldo.'],
-        salarios: ['Salarios (RIPTE)', 'Remuneración imponible promedio de los trabajadores estables. El gráfico la muestra en términos reales (descontada la inflación), base 100 al inicio del período.']
+        salarios: ['Salarios (RIPTE)', 'Remuneración imponible promedio de los trabajadores estables. El gráfico la muestra en términos reales (descontada la inflación), base 100 al inicio del gráfico.']
       },
       l: {
         oficial: 'Oficial (BNA)', mayorista: 'Mayorista', blue: 'Blue', mep: 'MEP', ccl: 'CCL', tarjeta: 'Tarjeta', cripto: 'Cripto',
@@ -65,7 +65,7 @@
         fxBrecha: ['Exchange-rate gap', 'Percentage difference of each dollar versus the wholesale rate.'],
         fxRiesgo: ['Country risk', 'Spread of Argentine dollar bonds over US Treasuries (JP Morgan EMBI), in basis points: 100 points = 1 percentage point.'],
         inflacion: ['Inflation', 'Monthly change in consumer prices (headline CPI and core, which excludes seasonal and regulated items) and wholesale prices (IPIM), per INDEC.'],
-        indices: ['UVA and CER', 'Indices that adjust mortgages (UVA) and bonds and time deposits (CER) for past inflation. Shown as 100 at the start of the period.'],
+        indices: ['UVA and CER', 'Indices that adjust mortgages (UVA) and bonds and time deposits (CER) for past inflation. Shown as 100 at the start of the chart.'],
         tasas: ['Interest rates', 'Monthly average nominal annual rates (TNA). TAMAR: deposits over ARS 1 billion at private banks. BADLAR: deposits over ARS 1 million at private banks. Time deposit: 30-day rate, all banks.'],
         dinero: ['Money and credit', 'End-of-month balances. Monetary base: notes and coins plus bank reserves at the Central Bank. Private non-financial sector deposits and loans in pesos and dollars.'],
         dineroUsd: ['Dollar deposits and loans', 'End-of-month balances, USD millions.'],
@@ -75,7 +75,7 @@
         actividad: ['Economic activity', 'EMAE: INDEC\'s monthly activity estimator, seasonally adjusted. GDP: quarterly, at 2004 prices; the chart shows growth versus the same quarter a year earlier.'],
         pib: ['GDP growth', 'Year-on-year change in quarterly real GDP.'],
         comercio: ['Foreign trade', 'Monthly goods exports and imports, USD millions (INDEC). Bars show the balance.'],
-        salarios: ['Wages (RIPTE)', 'Average taxable wage of stable workers. The chart shows it in real terms (net of inflation), 100 at the start of the period.']
+        salarios: ['Wages (RIPTE)', 'Average taxable wage of stable workers. The chart shows it in real terms (net of inflation), 100 at the start of the chart.']
       },
       l: {
         oficial: 'Official (BNA)', mayorista: 'Wholesale', blue: 'Blue (informal)', mep: 'MEP', ccl: 'CCL', tarjeta: 'Card', cripto: 'Crypto',
@@ -176,7 +176,7 @@
     if (ST.per === 'milei') return new Date(Date.UTC(2023, 11, 1));
     return new Date(Date.UTC(2019, 0, 1));
   };
-  const inRange = (rows) => rows.filter((r) => r.d >= desde());
+  const inRange = (rows) => rows; // charts clip themselves (per-chart range); cards use full data
   const f = (dec) => (v) => (v === null || v === undefined || isNaN(v) ? '—' : M.nf(dec).format(v));
   const fp = (dec) => (v) => (v === null || v === undefined || isNaN(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + M.nf(dec).format(Math.abs(v)) + '%');
   const fpp = (dec) => (v) => (v === null || v === undefined || isNaN(v) ? '—' : M.nf(dec).format(v) + '%');
@@ -203,9 +203,21 @@
 
   // Generic time-series chart. series: [{key,label,color,pts:[{d,v}],kind:'line'|'bar'}]; opt: {fmt, band:{lo:[],hi:[]}, zero, dayAxis, unit, h}
   const hidden = new Set(['tarjeta']);
-  function tsChart(container, series, opt) {
+  function tsChart(container, seriesAll, opt) {
     container.replaceChildren();
     opt = opt || {};
+    // per-chart date range
+    const allDates = seriesAll.flatMap((s) => s.pts.filter((p) => p.v !== null && p.v !== undefined).map((p) => p.d)).concat(opt.band ? opt.band.lo.filter((p) => p.v !== null).map((p) => p.d) : []);
+    if (!allDates.length) { container.append(M.el('p', { class: 'mda-aviso' }, M.tr().noData)); return; }
+    const opt0 = opt;
+    const [from, to] = M.rangeBar(container, container.dataset.id || 'c', d3.extent(allDates), desde(), () => tsChart(container, seriesAll, opt0));
+    const cut = (pts) => M.clip(pts, (p) => p.d, from, to);
+    const series = seriesAll.map((s) => {
+      let p = cut(s.pts);
+      if (s.rebase) { const b = p.find((q) => q.v !== null && q.v !== undefined); p = b ? p.map((q) => ({ d: q.d, v: q.v === null ? null : (q.v / b.v) * 100 })) : p; }
+      return Object.assign({}, s, { pts: p });
+    });
+    if (opt.band) opt = Object.assign({}, opt, { band: { lo: cut(opt.band.lo), hi: cut(opt.band.hi), full: opt.band.full || opt.band } });
     const fmtv = opt.fmt || f(0);
     const legend = M.el('div', { class: 'mda-legend' });
     const items = series.slice();
@@ -241,7 +253,9 @@
     const mlab = (d) => M.tr().months[d.getUTCMonth()] + '-' + String(d.getUTCFullYear()).slice(2);
     const maxT = Math.max(2, Math.floor((W - m.l - m.r) / 62));
     let xt, tfmt;
-    if (spanDays < 120) { xt = x.ticks(Math.min(6, maxT)); tfmt = d3.utcFormat('%d/%m'); }
+    const uniq = [...new Set(dates.map((d) => +d))].sort((a, b) => a - b).map((t) => new Date(t));
+    if (!opt.dayAxis && uniq.length <= maxT) { xt = uniq; tfmt = opt.quarter ? ((d) => d.getUTCFullYear() + '-T' + (Math.floor(d.getUTCMonth() / 3) + 1)) : mlab; }
+    else if (spanDays < 120) { xt = x.ticks(Math.min(6, maxT)); tfmt = d3.utcFormat('%d/%m'); }
     else if (spanDays < 2200) { const steps = [1, 2, 3, 6, 12]; const st = steps.find((k) => spanDays / 30.4 / k <= maxT) || 12; xt = x.ticks(d3.utcMonth.every(st)); tfmt = st === 12 ? d3.utcFormat('%Y') : mlab; }
     else { xt = x.ticks(d3.utcYear.every(Math.ceil(spanDays / 365 / maxT))); tfmt = d3.utcFormat('%Y'); }
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(xt).tickFormat(tfmt).tickSizeOuter(0));
@@ -283,7 +297,7 @@
   }
   const C = M.COLORS;
   const pts = (rows, k, tfn) => rows.map((r) => ({ d: r.d, v: r[k] === null || r[k] === undefined ? null : tfn ? tfn(r[k], r) : r[k] }));
-  const chartBox = (s) => { const c = M.el('div', { class: 'mda-chart' }); s.append(c); return c; };
+  const chartBox = (s) => { const c = M.el('div', { class: 'mda-chart' }); c.dataset.id = s.id + '-' + s.querySelectorAll('.mda-chart').length; s.append(c); return c; };
   const cards = (s, list) => { const w = M.el('div', { class: 'mda-cards' }); list.forEach((c) => w.append(c)); s.append(w); };
 
   // ---------- Tab: Tipo de cambio ----------
@@ -335,8 +349,7 @@
     // UVA / CER
     s = section(panel, 'indices');
     cards(s, ['uva', 'cer'].map((k) => { const r = last(P, k), p = r ? P[P.indexOf(r) - 1] : null, p12 = r ? P[P.indexOf(r) - 12] : null; return card(L(k), f(k === 'cer' ? 2 : 2)(r && r[k]), L('u_idx') + (r ? ' · ' + mesLbl(r.d) : ''), fp(1)(r && p ? (r[k] / p[k] - 1) * 100 : null) + ' ' + L('vsMes'), null, fp(1)(r && p12 ? (r[k] / p12[k] - 1) * 100 : null) + ' ' + L('ia')); }));
-    const base = (k) => { const b = V.find((r) => r[k] !== null); return b ? b[k] : null; };
-    tsChart(chartBox(s), ['uva', 'cer'].map((k, i) => ({ key: k, label: L(k), color: C[i + 1], pts: pts(V, k, (v) => (v / base(k)) * 100) })).concat([{ key: 'ipcidx', label: L('ipc'), color: C[4], pts: pts(V, 'ipc', (v) => (v / base('ipc')) * 100) }]), { fmt: f(1), tick: f(0) });
+    tsChart(chartBox(s), ['uva', 'cer'].map((k, i) => ({ key: k, label: L(k), color: C[i + 1], pts: pts(V, k), rebase: true })).concat([{ key: 'ipcidx', label: L('ipc'), color: C[4], pts: pts(V, 'ipc'), rebase: true }]), { fmt: f(1), tick: f(0) });
     // Rates
     s = section(panel, 'tasas', L('sinCaucion'));
     cards(s, ['tamar', 'badlar', 'plazo_fijo'].map((k) => { const r = last(P, k), p = r ? P[P.indexOf(r) - 1] : null; const dv = r && p ? r[k] - p[k] : null; return card(L(k), fpp(1)(r && r[k]), L('u_tna') + (r ? ' · ' + mesLbl(r.d) : ''), (dv === null ? '—' : (dv > 0 ? '+' : dv < 0 ? '−' : '') + M.nf(1).format(Math.abs(dv)) + ' p.p.') + ' ' + L('vsMes')); }));
@@ -401,7 +414,7 @@
     ]);
     tsChart(chartBox(s), [{ key: 'emae', label: L('emae'), color: C[0], pts: pts(V, 'emae_desest') }], { fmt: f(1), tick: f(0) });
     s = section(panel, 'pib');
-    const PQ = D.pib.filter((z) => z.d >= d3.utcMonth.offset(desde(), -3));
+    const PQ = D.pib;
     tsChart(chartBox(s), [{ key: 'pibia', label: L('pib_real') + ' (' + x().interanual + ')', color: C[1], neg: 'var(--c5)', pts: PQ.map((z) => ({ d: z.d, v: z.ia })), kind: 'bar' }], { fmt: fp(1), tick: (v) => M.nf(0).format(v) + '%', zero: true, quarter: true });
     // Trade
     s = section(panel, 'comercio');
@@ -420,8 +433,7 @@
       card(L('ripte') + ' · ' + x().interanual, fp(1)(rr && rr.ripte_ia), M.state.lang === 'es' ? 'nominal' : 'nominal'),
       card(L('ripte_real') + ' · ' + x().interanual, fp(1)(rr && rr.ripte_real_ia), M.state.lang === 'es' ? 'descontada la inflación' : 'net of inflation', null, rr ? tone(rr.ripte_real_ia, true) : null)
     ]);
-    const b0 = V.find((r) => r.ripte_real !== null);
-    tsChart(chartBox(s), [{ key: 'ripte_real', label: L('ripte_real') + ' (100 = ' + (b0 ? mesLbl(b0.d) : '') + ')', color: C[0], pts: pts(V, 'ripte_real', (v) => (b0 ? (v / b0.ripte_real) * 100 : null)) }], { fmt: f(1), tick: f(0) });
+    tsChart(chartBox(s), [{ key: 'ripte_real', label: L('ripte_real') + ' (100 = ' + (M.state.lang === 'es' ? 'inicio del gráfico' : 'chart start') + ')', color: C[0], pts: pts(V, 'ripte_real'), rebase: true }], { fmt: f(1), tick: f(0) });
   }
 
   // ---------- Public ----------

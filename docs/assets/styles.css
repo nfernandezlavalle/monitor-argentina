@@ -157,3 +157,11 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sa
 .mda-subtab { font: inherit; font-size: 13px; padding: 5px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; }
 .mda-subtab[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .mda-subtab:focus-visible { outline: 2px solid var(--c2); outline-offset: 2px; }
+
+/* Per-chart range */
+.mda-range { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 8px; }
+.mda-range-btn { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.mda-range-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mda-range-btn:focus-visible { outline: 2px solid var(--c2); outline-offset: 1px; }
+.mda-range-date { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); margin-left: 6px; }
+.mda-range-date input { font: inherit; font-size: 12px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); }

@@ -336,14 +336,56 @@
     g.remove(); return w;
   }
 
-  function lineChart(container, series) {
+  // ---------- Per-chart date range ----------
+  const RANGES = {};
+  const RT = {
+    es: { d30: '30 días', d180: '180 días', d365: 'Último año', def: 'Todo', custom: 'Personalizado', desde: 'Desde', hasta: 'Hasta', aria: 'Rango de fechas del gráfico' },
+    en: { d30: '30 days', d180: '180 days', d365: 'Last year', def: 'All', custom: 'Custom', desde: 'From', hasta: 'To', aria: 'Chart date range' }
+  };
+  const isoD = d3.utcFormat('%Y-%m-%d');
+  // Draws the range buttons at the top of container and returns the active [from, to].
+  function rangeBar(container, id, ext, defFrom, redraw) {
+    const t = RT[state.lang];
+    const r = RANGES[id] || (RANGES[id] = { mode: 'def' });
+    const bar = el('div', { class: 'mda-range', role: 'group', 'aria-label': t.aria });
+    [['30', t.d30], ['180', t.d180], ['365', t.d365], ['def', t.def], ['custom', t.custom]].forEach(([k, lab]) => {
+      const b = el('button', { type: 'button', class: 'mda-range-btn', 'aria-pressed': r.mode === k ? 'true' : 'false' }, lab);
+      b.addEventListener('click', () => { r.mode = k; if (k === 'custom' && !r.from) { r.from = isoD(d3.utcDay.offset(ext[1], -365)); r.to = isoD(ext[1]); } redraw(); });
+      bar.append(b);
+    });
+    if (r.mode === 'custom') {
+      const mk = (lab, key) => { const i = el('input', { type: 'date', min: isoD(ext[0]), max: isoD(ext[1]), value: r[key] || '' }); i.addEventListener('change', () => { if (i.value) { r[key] = i.value; redraw(); } }); return el('label', { class: 'mda-range-date' }, el('span', {}, lab), i); };
+      bar.append(mk(t.desde, 'from'), mk(t.hasta, 'to'));
+    }
+    container.append(bar);
+    const to = r.mode === 'custom' && r.to ? new Date(r.to + 'T00:00:00Z') : ext[1];
+    let from;
+    if (r.mode === 'custom') from = r.from ? new Date(r.from + 'T00:00:00Z') : ext[0];
+    else if (r.mode === 'def') from = defFrom || ext[0];
+    else from = d3.utcDay.offset(ext[1], -(+r.mode));
+    if (from > to) from = ext[0];
+    return [from < ext[0] ? ext[0] : from, to];
+  }
+  // Keeps points inside [from, to] plus the last one before, so monthly lines still draw on short ranges.
+  function clip(rows, getD, from, to) {
+    const inside = rows.filter((r) => getD(r) >= from && getD(r) <= to);
+    const prev = rows.filter((r) => getD(r) < from).slice(-1);
+    return prev.concat(inside);
+  }
+
+  function lineChart(container, series, id) {
     container.replaceChildren();
+    const redraw = () => lineChart(container, series, id);
+    const suf0 = ars() ? '_ars' : '_usd';
+    const withData = D.serie.filter((r) => series.some(([k]) => r[k + suf0] !== null && r[k + suf0] !== undefined));
+    const [from, to] = rangeBar(container, id || 'debt', d3.extent(withData, (r) => r.d), null, redraw);
     const suf = ars() ? '_ars' : '_usd';
     const S = series.map(([k, lab], i) => ({ key: k + suf, label: tr().m[lab], color: COLORS[i] }));
     const legend = el('div', { class: 'mda-legend' });
     S.forEach((s) => { const i = el('i'); i.style.background = s.color; legend.append(el('span', {}, i, s.label)); });
     container.append(legend);
-    const rows = D.serie, W = Math.max(280, container.clientWidth || 600), H = 260;
+    const rows = clip(withData, (r) => r.d, from, to), W = Math.max(280, container.clientWidth || 600), H = 260;
+    const span = (to - rows[0].d) / 864e5;
     const svg = d3.select(container).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', S.map((s) => s.label).join(', '));
     const vals = rows.flatMap((r) => S.map((s) => r[s.key])).filter((v) => v !== null && v !== undefined);
     const lo = Math.min(0, d3.min(vals) ?? 0), hi = d3.max(vals) ?? 1;
@@ -352,7 +394,9 @@
     const m = { t: 8, r: 16, b: 24, l: mL };
     const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.d)).range([m.l, W - m.r]);
     y.range([H - m.b, m.t]);
-    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.min(8, Math.max(2, Math.round((W - m.l) / 70)))).tickFormat(d3.utcFormat('%Y')).tickSizeOuter(0));
+    const xAx = d3.axisBottom(x);
+    if (rows.length <= Math.max(2, Math.round((W - m.l) / 70))) xAx.tickValues(rows.map((r) => r.d)); else xAx.ticks(Math.min(8, Math.max(2, Math.round((W - m.l) / 70))));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(xAx.tickFormat(span < 800 ? ((d) => tr().months[d.getUTCMonth()] + '-' + String(d.getUTCFullYear()).slice(2)) : d3.utcFormat('%Y')).tickSizeOuter(0));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => nf(0).format(v)).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
     if (lo < 0) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--axis)');
     const sel = parseM(state.mes || '');
@@ -456,7 +500,7 @@
       const chart = el('div', { class: 'mda-chart' });
       s.append(chart);
       panel.append(s);
-      lineChart(chart, sec.series);
+      lineChart(chart, sec.series, 'debt-' + sec.id);
     });
     const c = C.consolidada;
     document.getElementById('lead').textContent = tr().lead(mesLabel(state.mes), fmt(c.actual), unit(), c.var !== null && c.var < 0 ? tr().down : tr().up, fmt(c.var === null ? null : Math.abs(c.var)), mesLabel(state.comp), fmt(C.res_netas.actual));
@@ -555,6 +599,6 @@
     const target = anchor ? document.getElementById(anchor) : document.querySelector('.mda-tabs');
     if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
   }
-  window.MDA = { state: state, tr: tr, el: el, nf: nf, tooltip: tooltip, measure: measure, COLORS: COLORS, data: () => D, go: go };
+  window.MDA = { state: state, tr: tr, el: el, nf: nf, tooltip: tooltip, measure: measure, COLORS: COLORS, data: () => D, go: go, rangeBar: rangeBar, clip: clip };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
 })();
