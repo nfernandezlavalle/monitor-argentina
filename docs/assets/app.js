@@ -156,7 +156,7 @@
     mes: qs.get('mes') || null, comp: qs.get('comp') || '2023-12',
     moneda: qs.get('moneda') || saved.moneda || 'USD',
     punto: qs.get('punto') || 'bcra', dim: qs.get('dim') || 'instrumento',
-    per: qs.get('per') || 'milei', val: qs.get('val') || 'nominal',
+    per: ['12', '24', 'milei', 'all'].includes(qs.get('per')) ? qs.get('per') : 'all', val: qs.get('val') || 'nominal',
     tab: TABS.includes((location.hash || '').replace('#', '')) ? location.hash.replace('#', '') : 'inicio'
   };
   let D = null; // data

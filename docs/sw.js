@@ -1,5 +1,5 @@
 /* Service worker: app shell cached for offline use; data fetched fresh when online. */
-const VERSION = 'mda-v6';
+const VERSION = 'mda-v7';
 const SHELL = ['./', 'index.html', 'assets/styles.css', 'assets/app.js', 'assets/macro.js', 'assets/mapa.js', 'assets/landing.js', 'assets/d3.min.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

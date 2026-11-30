@@ -2,7 +2,7 @@
 """Refresh the data for the tabs Tipo de cambio, Mercado de pesos and Fiscal y actividad.
 
 Writes (only if every check passes):
-  docs/data/tipo_cambio.csv  daily (weekdays) from 2023-12: dollar quotes, exchange-rate band, country risk
+  docs/data/tipo_cambio.csv  daily (weekdays) from 2019: dollar quotes, exchange-rate band, country risk
   docs/data/pesos.csv        monthly from 2019: CPI, core CPI, IPIM, CER, UVA, rates, money, Treasury deposits at BCRA
   docs/data/actividad.csv    monthly from 2019: fiscal (IMIG), EMAE, trade, RIPTE
   docs/data/pib.csv          quarterly from 2018: GDP real, nominal ARS and USD (annualized)
@@ -25,7 +25,7 @@ import update_data as ud  # noqa: E402  (reuses the BCRA balance parser and help
 
 DATA = ud.DATA
 UA = ud.UA
-FX_START = "2023-12-01"
+FX_START = "2019-01-01"
 MONTH_START = "2019-01"
 
 AD_DOLARES = "https://api.argentinadatos.com/v1/cotizaciones/dolares"
@@ -142,7 +142,7 @@ def tipo_cambio():
         r["riesgo_pais"] = v
         last["rp"] = v
         rows.append(r)
-    if len(rows) < 400 or not rows[-1]["mayorista"]:
+    if len(rows) < 1500 or not rows[-1]["mayorista"]:
         raise RuntimeError("Exchange-rate series looks incomplete")
     return rows
 

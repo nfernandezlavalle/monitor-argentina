@@ -7,7 +7,7 @@
   const X = {
     es: {
       tabFx: 'Tipo de cambio', tabPesos: 'Mercado de pesos', tabFiscal: 'Fiscal y actividad',
-      period: 'Período', p12: 'Últimos 12 meses', p24: 'Últimos 24 meses', pMilei: 'Desde dic-2023', pAll: 'Toda la serie',
+      period: 'Período', p12: 'Últimos 12 meses', p24: 'Últimos 24 meses', pMilei: 'Desde dic-2023', pAll: 'Desde 2019',
       values: 'Valores en pesos', nominal: 'Nominales', real: 'Reales (a precios de hoy)',
       legendHint: 'Tocá una serie de la leyenda para ocultarla o mostrarla.',
       vsPrev: (d) => 'vs ' + d, mensual: 'mensual', interanual: 'interanual', ultimo: 'Último dato',
@@ -46,7 +46,7 @@
         reales: (m) => 'Valores reales a precios de ' + m + '.'
       },
       method: [
-        'Tipo de cambio y riesgo país: API pública de ArgentinaDatos (argentinadatos.com), que recopila cotizaciones de cierre de fuentes públicas. Se muestran valores semanales (viernes) y diarios en el último mes.',
+        'Tipo de cambio y riesgo país: API pública de ArgentinaDatos (argentinadatos.com), que recopila cotizaciones de cierre de fuentes públicas. Valores diarios (días hábiles) desde 2019. Algunas series empiezan después porque no existían antes: tarjeta (dic-2019), cripto (feb-2023), TAMAR (oct-2024) y bandas cambiarias (abr-2025).',
         'Bandas cambiarias: hasta dic-2025, cálculo propio con la regla del BCRA (piso $1.000 y techo $1.400 desde el 14/4/2025, ±1% mensual con ajuste diario); desde ene-2026, la serie oficial del BCRA.',
         'Inflación: INDEC (IPC base dic-2016 e IPIM base 2015) vía la API de series de tiempo de datos.gob.ar. UVA, CER, tasas, base monetaria, depósitos y préstamos: API de estadísticas del BCRA. Caución: sin fuente oficial abierta.',
         'Fiscal: Informe mensual de ingresos y gastos del Sector Público Nacional no financiero (Secretaría de Hacienda, base caja). Ingresos y gasto primario son la suma de sus componentes. El % del PIB suma, para los últimos 12 meses, cada flujo mensual dividido por el PIB nominal anualizado de su trimestre (INDEC); después del último trimestre publicado, el PIB se extiende con el IPC. El RIPTE de ago-2026 se dejó en blanco porque la fuente repite el valor de junio.',
@@ -55,7 +55,7 @@
     },
     en: {
       tabFx: 'Exchange rate', tabPesos: 'Peso market', tabFiscal: 'Fiscal & activity',
-      period: 'Period', p12: 'Last 12 months', p24: 'Last 24 months', pMilei: 'Since Dec-2023', pAll: 'Full series',
+      period: 'Period', p12: 'Last 12 months', p24: 'Last 24 months', pMilei: 'Since Dec-2023', pAll: 'Since 2019',
       values: 'Peso values', nominal: 'Nominal', real: 'Real (today\'s prices)',
       legendHint: 'Tap a legend item to hide or show it.',
       vsPrev: (d) => 'vs ' + d, mensual: 'monthly', interanual: 'year on year', ultimo: 'Latest',
@@ -94,7 +94,7 @@
         reales: (m) => 'Real values at ' + m + ' prices.'
       },
       method: [
-        'Exchange rates and country risk: ArgentinaDatos public API (argentinadatos.com), which compiles closing quotes from public sources. Weekly (Friday) values, daily in the latest month.',
+        'Exchange rates and country risk: ArgentinaDatos public API (argentinadatos.com), which compiles closing quotes from public sources. Daily values (business days) since 2019. Some series start later because they did not exist before: card (Dec-2019), crypto (Feb-2023), TAMAR (Oct-2024) and exchange-rate bands (Apr-2025).',
         'Exchange-rate bands: until Dec-2025, our own calculation from the Central Bank rule (floor ARS 1,000 and ceiling 1,400 from 14/4/2025, ±1% a month with daily adjustment); from Jan-2026, the official Central Bank series.',
         'Inflation: INDEC (CPI base Dec-2016 and IPIM base 2015) via the datos.gob.ar time-series API. UVA, CER, rates, monetary base, deposits and loans: Central Bank statistics API. Caución: no open official source.',
         'Fiscal: monthly revenue and spending report for the non-financial National Public Sector (Treasury Secretariat, cash basis). Revenue and primary spending are the sum of their components. % of GDP adds, over the last 12 months, each monthly flow divided by the annualized nominal GDP of its quarter (INDEC); after the last published quarter, GDP is extended with the CPI. RIPTE for Aug-2026 is left blank because the source repeats the June value.',
@@ -174,7 +174,7 @@
     if (ST.per === '12') return d3.utcMonth.offset(d3.utcMonth.floor(now), -12);
     if (ST.per === '24') return d3.utcMonth.offset(d3.utcMonth.floor(now), -24);
     if (ST.per === 'milei') return new Date(Date.UTC(2023, 11, 1));
-    return new Date(Date.UTC(2000, 0, 1));
+    return new Date(Date.UTC(2019, 0, 1));
   };
   const inRange = (rows) => rows.filter((r) => r.d >= desde());
   const f = (dec) => (v) => (v === null || v === undefined || isNaN(v) ? '—' : M.nf(dec).format(v));
