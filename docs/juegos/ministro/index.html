@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sé ministro de Economía</title>
+<meta name="claude:search" content="Juego para el celular sobre la economía argentina en 2027. El jugador es ministro de Economía, toma diez decisiones, una por mes, y trata de llegar a diciembre pagando la deuda sin quedarse sin dólares. Pantalla de inicio, oficina ilustrada, tarjetas para elegir, agenda de vencimientos y supuestos ajustables. Simulador fiscal, juego de presupuesto, budget game.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Public+Sans:wght@400;600;700&display=swap');
+:root{color-scheme:light dark;--navy:#13284c;--red:#cf3a22;--bg:light-dark(#fff,#0b1222);--ink:light-dark(#111a2b,#e9eff8);--mut:light-dark(#505b70,#a5b3c9);--card:light-dark(#e3effb,#16294a);--line:light-dark(#b9cde3,#2c4470);--bad:light-dark(#b8301a,#ff8d78);--ok:light-dark(#0f6a55,#6fd8bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}body{margin:0;background:#0c1b36;color:var(--ink);font:16px/1.45 'Public Sans',system-ui,sans-serif;overflow:hidden;display:grid;place-items:center}
+h1,h2,h3{font-family:'Zilla Slab',Georgia,serif;line-height:1.08;margin:0;text-wrap:balance}p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;touch-action:manipulation}:focus-visible{outline:3px solid #f0634b;outline-offset:2px}h2:focus{outline:0}
+.b{display:block;width:100%;min-height:52px;background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:17px}.b.s{background:none;color:inherit;border:2px solid var(--line)}.b:active,.opt:active{transform:scale(.98)}.b:disabled{background:var(--line);color:var(--mut)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{position:relative;width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+@media(min-width:560px) and (min-height:700px){#app{height:calc(100% - 32px);max-height:900px;border-radius:28px;box-shadow:0 0 0 8px #050c1a}}
+#stage{flex:none;height:33%;min-height:190px;background:#1b3866;transition:height .45s;overflow:hidden}.home #stage{height:46%}
+#scene{display:block;width:100%;height:100%}#sky{transition:fill 1s}#water{transition:transform .7s}
+.ring{animation:r .5s 5;transform-origin:536px 400px}@keyframes r{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+#bar{flex:none;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:6px 12px 6px 16px;min-height:44px}
+#bar b{font:700 19px 'Zilla Slab',Georgia,serif;flex:none}#dots{display:flex;gap:4px;flex:1}#dots i{flex:1;height:5px;border-radius:3px;background:#3c5688}#dots .on{background:#8ab9e6}#dots .now{background:#f0634b}
+#hud{flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;background:var(--navy);color:#fff;padding:4px 8px 5px}
+#hud button{background:none;border:0;padding:2px 0;border-radius:8px;text-align:center;line-height:1.2}#hud span{display:block;font-size:12px;color:#c9def3}#hud b{display:block;font:700 18px/1.15 'Zilla Slab',Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}#hud .hot b{color:#ff9d8a}#hud svg,#lev svg{display:block;margin:2px auto 0;width:12px;height:7px;fill:none;stroke:#8ab9e6;stroke-width:2.5;stroke-linecap:round}
+[aria-expanded=true]{background:#2a4d85!important}
+#lev{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--navy);padding:0 8px 8px}#lev button{background:#fff;color:#13284c;border:0;border-radius:9px;font-size:13px;font-weight:700;padding:4px 2px;line-height:1.15;min-height:44px}#lev svg{stroke:#cf3a22}#lev button[aria-expanded=true]{color:#fff}#lev .off{background:#3c5688;color:#c9def3}
+.t1{font:700 19px 'Public Sans',sans-serif}.t2{font:700 38px 'Zilla Slab',Georgia,serif}.ch{font:700 23px 'Public Sans',sans-serif;fill:#13284c;text-anchor:middle}.cv{fill:none;stroke:#cf3a22;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.hot[data-c]{cursor:pointer}.hot[data-c]:focus{outline:0}.hot[data-c]:focus-visible{outline:4px solid #f0634b}
+#paper.go{animation:pr .45s 4}@keyframes pr{from{transform:translateY(-14px)}to{transform:translateY(12px)}}
+#drop{position:absolute;left:0;right:0;z-index:3;background:var(--bg);color:var(--ink);border-radius:0 0 18px 18px;box-shadow:0 14px 30px #050c1a80;padding:14px 16px 16px;overflow:auto;animation:dn .22s ease-out;font-size:15px}@keyframes dn{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+#drop h2{font-size:23px;padding-right:44px}#drop p{margin-top:7px}#drop #x{position:absolute;top:6px;right:8px;width:44px;background:none;border:0;font-size:26px;line-height:1}#drop .b{margin-top:12px}#tirar{position:sticky;bottom:0}#drop .fx{margin-top:9px}
+.scr{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px}
+.home .g,.home nav,.home #lev{display:none!important}
+</style>
+<div id="app" class="home">
+<header id="bar" class="g"><b id="mon">Enero</b><div id="dots" role="img" aria-label="Avance del año"></div></header>
+<div id="stage"><svg id="scene" viewBox="0 0 780 500" preserveAspectRatio="xMidYMax meet" role="group" aria-label="Despacho del ministro. Tocá los objetos para saber qué son">
+<defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient><clipPath id="win"><rect x="236" y="34" width="308" height="300"/></clipPath><clipPath id="tk"><rect x="610" y="176" width="104" height="196" rx="10"/></clipPath><clipPath id="sl"><path d="M40 392H200V480H40z"/></clipPath></defs>
+<path d="M-3000-3000H3800V600H-3000z" fill="#1b3866"/><path d="M-3000 330H3800V600H-3000z" fill="#142c54"/><path d="M-3000 325H3800V334H-3000z" fill="#2a4d85"/>
+<path d="M224 22H556V346H224z" fill="#e9eef6"/><g clip-path="url(#win)"><rect id="sky" x="236" y="34" width="308" height="300" fill="#8ab9e6"/><circle id="sun" cx="494" cy="88" r="25" fill="#fff3c9"/><g id="cloud" fill="#fff" opacity=".85"><ellipse cx="272" cy="84" rx="44" ry="13"/><ellipse cx="296" cy="73" rx="26" ry="14"/><ellipse cx="520" cy="146" rx="46" ry="11"/></g><path d="M236 340V236h26v-24h34v32h24v-42h30v54h26v84zM430 340V226h30v-36h32v52h20v-28h40v126z" fill="#5f86b4"/><path d="M236 340V276h44v-18h30v82zM430 340V270h36v-20h36v30h50v60z" fill="#3f6496"/><path d="M302 340L308 112l10-22 10 22 6 228z" fill="#fff"/><path d="M318 90l10 22 6 228h-16z" fill="#c4d3e6"/><path d="M314 130h8v10h-8z" fill="#3f6496"/></g><path d="M386 34h8V334h-8zM236 178H544V186H236z" fill="#e9eef6"/><path d="M214 342H566V356H214z" fill="#fff"/>
+<g id="min"><path d="M282 440c0-78 36-112 108-122 72 10 108 44 108 122z" fill="#3d4860"/><path d="M402 320c62 12 96 46 96 120h-56c4-54-10-96-40-120z" fill="#2d374c"/><path d="M362 316h56l-28 92z" fill="#fff"/><path d="M381 342h18l-4 14 9 50-14 24-14-24 9-50z" fill="#cf3a22"/><path d="M362 312l-22 14 22 34-10 8 38 64-14-60zM418 312l22 14-22 34 10 8-38 64 14-60z" fill="#4d5a77"/><path d="M372 278h36v36l-18 20-18-20z" fill="#b97a58"/>
+<ellipse cx="348" cy="236" rx="9" ry="14" fill="#c98f6b"/><ellipse cx="432" cy="236" rx="9" ry="14" fill="#b97a58"/><path d="M349 214c0-34 18-52 41-52s41 18 41 52c0 46-14 82-41 82s-41-36-41-82z" fill="#d9a07c"/><path d="M390 162c23 0 41 18 41 52 0 46-14 82-41 82 22-24 26-92 0-134z" fill="#c78d69"/>
+<path d="M345 226c-8-52 10-84 46-84 34 0 52 30 44 84l-6-2c0-20-4-32-12-40-20 6-40 4-54-2-8 10-12 22-12 42z" fill="#a9b0ba"/><path d="M391 142c34 0 52 30 44 84l-6-2c0-20-4-32-12-40 2-18-6-34-26-42z" fill="#868e9a"/><path d="M358 172c10-16 26-20 42-18M372 178c10-10 22-12 34-10" fill="none" stroke="#c9ced6" stroke-width="3" stroke-linecap="round"/>
+<g fill="#fff"><ellipse cx="373" cy="230" rx="8" ry="6"/><ellipse cx="407" cy="230" rx="8" ry="6"/></g><g fill="#1a1110"><circle cx="373" cy="230" r="4"/><circle cx="407" cy="230" r="4"/></g><g stroke="#7d8591" stroke-width="5" stroke-linecap="round" fill="none"><path id="b1" d="M363 214l18-1"/><path id="b2" d="M399 213l18 1"/></g><path d="M391 232l-5 20h8" fill="none" stroke="#a86f4e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path id="mouth" d="M378 268h24" fill="none" stroke="#7a3328" stroke-width="4.5" stroke-linecap="round"/><path id="sweat" d="M441 192c8 11 8 19 0 19s-8-8 0-19z" fill="#bfe3ff" opacity="0"/></g>
+<path d="M-3000 432H3800V600H-3000z" fill="#5a3420"/><path d="M-3000 416H3800V438H-3000z" fill="#96603c"/><path d="M-3000 416H3800V423H-3000z" fill="#b97f55"/>
+<g class="hot" role="button" tabindex="0" data-c="vencimientos" aria-label="Vencimientos: qué son"><path d="M80 34v-16M140 34v-16" stroke="#dde3ec" stroke-width="6"/><rect x="50" y="30" width="120" height="112" rx="7" fill="#fff"/><path d="M50 37a7 7 0 017-7h106a7 7 0 017 7v23H50z" fill="#e4482f"/><text x="110" y="52" text-anchor="middle" fill="#fff" class="t1">2027</text><text id="cal" x="110" y="116" text-anchor="middle" fill="#13284c" class="t2">ENE</text><rect x="8" y="152" width="204" height="40" rx="20" fill="#fff"/><text x="98" y="179" class="ch">Vencimientos</text><path d="M186 167l6 7 6-7" class="cv"/></g>
+<g class="hot" role="button" tabindex="0" data-c="dolar" aria-label="Dólar: qué es el tipo de cambio"><rect x="590" y="18" width="164" height="74" rx="8" fill="#0a1428" stroke="#4a6a9c" stroke-width="4"/><text x="672" y="42" text-anchor="middle" fill="#c9def3" class="t1">US$ 1 cuesta</text><text id="board" x="672" y="80" text-anchor="middle" fill="#ff9d8a" class="t2">$1.628</text><use href="#chip" x="591" y="99"/><text x="664" y="126" class="ch">Dólar</text><path d="M738 114l6 7 6-7" class="cv"/></g>
+<g class="hot" role="button" tabindex="0" data-c="reservas" aria-label="Reservas: para qué sirven"><rect x="602" y="370" width="120" height="48" rx="5" fill="#0c1b36"/><g clip-path="url(#tk)"><path d="M610 176h104v196H610z" fill="#0c1b36"/><g id="water"><path d="M610 176h104v230H610z" fill="#2a9d8f"/><path d="M610 176h104v9H610z" fill="#8ee0cf"/><g id="bills"></g></g></g><rect x="610" y="176" width="104" height="196" rx="10" fill="url(#gl)" stroke="#dbe8f6" stroke-width="3"/><path d="M602 166h120v14H602z" fill="#dbe8f6"/><use href="#chip" x="581" y="374"/><text x="654" y="401" class="ch">Reservas</text><path d="M728 389l6 7 6-7" class="cv"/></g>
+<g class="hot" role="button" tabindex="0" data-c="emitir" aria-label="Emisión de dinero: qué hace"><path d="M44 330h150v88H44z" fill="#7b8798"/><path d="M150 330h44v88h-44z" fill="#5f6b7d"/><path d="M58 296h122v40H58z" fill="#98a4b5"/><circle cx="92" cy="316" r="17" fill="#3d4860"/><circle cx="146" cy="316" r="17" fill="#3d4860"/><circle cx="92" cy="316" r="6" fill="#dbe8f6"/><circle cx="146" cy="316" r="6" fill="#dbe8f6"/><path d="M194 352h20v-30" stroke="#dbe8f6" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="214" cy="318" r="10" fill="#e4482f"/><path d="M56 350h126v10H56z" fill="#26324a"/><g id="paper"><path d="M68 354h102v34H68z" fill="#d8c7ee"/><path d="M74 360h90v22H74z" fill="none" stroke="#7b5ea7" stroke-width="2"/><circle cx="119" cy="371" r="8" fill="#7b5ea7"/></g><use href="#chip" x="36" y="386"/><text x="110" y="413" class="ch">Emisión</text><path d="M182 401l6 7 6-7" class="cv"/></g>
+<g class="hot" role="button" tabindex="0" data-c="riesgo" aria-label="Riesgo país: qué es"><g id="phone"><path d="M494 418l9-28h66l9 28z" fill="#cf3a22"/><path d="M486 380c0-18 100-18 100 0l-4 13h-19l-5-9h-44l-5 9h-19z" fill="#f0634b"/><circle cx="536" cy="404" r="10" fill="#fff"/></g><use href="#chip" x="420" y="424"/><text x="494" y="451" class="ch">Mercado</text><path d="M566 439l6 7 6-7" class="cv"/></g>
+<symbol id="chip" overflow="visible"><rect width="178" height="40" rx="20" fill="#fff"/></symbol>
+</svg>
+</div>
+<div id="hud" class="g"></div><div id="lev" role="group" aria-label="Palancas"></div>
+<style>
+#home{background:var(--navy);color:#fff;display:flex;flex-direction:column;gap:12px;padding:22px 20px 24px;--line:#4a6a9c}#home h1{font-size:clamp(32px,9.5vw,42px)}#home p{font-size:16px;color:#dbe8f6;max-width:34ch}#home .acts{margin-top:auto;display:grid;gap:10px}#rec{font-weight:600}
+#q{display:flex;flex-direction:column;gap:7px}#play{padding:11px 12px 14px}#q>h2{font-size:20px}#q>.lead{font-size:14px;line-height:1.35}.lead{color:var(--mut)}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid transparent;border-radius:11px;padding:6px 11px;line-height:1.3}.opt h3{font-size:16px;margin-bottom:1px}.opt p{margin:2px 0 4px;font-size:14px}.opt[aria-pressed=true]{border-color:#e4482f}.opt[aria-pressed=false] p{display:none}
+.fx{display:flex;flex-wrap:wrap;gap:0 10px;font-size:13px;font-weight:700}.up{color:var(--ok)}.dn{color:var(--bad)}
+#go{flex:none;min-height:46px;padding:8px}.hint{font-size:13px;text-align:center}
+nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;min-height:54px;font-size:13px;font-weight:600;color:var(--mut);display:grid;justify-items:center;align-content:center;gap:2px}nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current=page]{color:var(--bad)}
+</style>
+<section id="home" class="scr"><h1>Sé ministro de Economía</h1><p>Argentina, 2027. Una decisión por mes, de enero a octubre. Llegá a diciembre sin quedarte sin dólares.</p><p>Tocá los carteles del despacho para saber qué es cada cosa.</p><p id="rec"></p><div class="acts"><button class="b" id="cont" hidden></button><button class="b" id="new">Asumir el cargo</button></div></section>
+<section id="play" class="scr g"><div id="q"></div></section>
+<section id="agenda" class="scr g" hidden><h2>Lo que vence cada mes</h2><p class="lead">Miles de millones de dólares. Noviembre y diciembre son estimados.</p><div id="wall"></div><h2>Lo que ya pasó</h2><ol id="news"></ol></section>
+<section id="info" class="scr g" hidden><h2>Los supuestos, a la vista</h2><p>Los datos de partida salen de las fuentes que ves abajo. Las tres perillas y las reacciones de la economía son supuestos simples, elegidos para este juego: sirven para ver dilemas, no para pronosticar.</p>
+<div><h3>Cambialos y jugá otra vez</h3>
+<label for="a-buy">Compras de dólares del Banco Central en el año<output id="o-buy"></output><input type="range" id="a-buy" min="6" max="18" step="0.5"></label>
+<label for="a-fin">Financiamiento que ya entra sin que decidas nada<output id="o-fin"></output><input type="range" id="a-fin" min="4" max="16" step="0.5"></label>
+<label for="a-run">Dólares que se compran por miedo electoral<output id="o-run"></output><input type="range" id="a-run" min="0" max="10" step="0.5"></label>
+<p class="lead">En 2026 el Banco Central compró unos US$ 17.100 millones. Acá suponemos bastante menos por ser año electoral.</p>
+<button class="b" id="apply">Empezar de cero con estos supuestos</button><button class="b s" id="reset">Volver a los originales</button></div>
+<div><h3>Datos de partida</h3><ul>
+<li>Reservas netas: US$ 12.243 millones, estimación privada al 21 de diciembre (<a href="https://www.ambito.com/finanzas/dolar-las-reservas-del-bcra-ya-sumaron-mas-10-ruedas-alza-y-superaron-los-us52000-millones-n6358344">Ámbito</a>). Con el método del FMI eran negativas a comienzos de mes (<a href="https://www.letrap.com.ar/letrae/economia-finanzas/reservas-al-banco-central-le-faltan-us-1450-millones-cumplir-la-meta-fin-ano-del-fmi-n5428740">Letra P</a>).</li>
+<li>Dólar mayorista: $1.628 al 21 de diciembre (<a href="https://rosariofinanzas.ar/noticias/dolar-reservas-del-bcra-superan-los-u-s52-000-millones-tras-11-ruedas-en-alza">Rosario Finanzas</a>).</li><li>Riesgo país: 791 puntos al 24 de diciembre (<a href="https://www.infobae.com/economia/2026/12/24/la-bolsa-portena-subio-en-una-rueda-reducida-y-las-reservas-rozaron-los-usd-53000-millones-por-primera-vez-desde-2019/">Infobae</a>).</li>
+<li>Inflación de diciembre: 1,9% esperado por el relevamiento del Banco Central (<a href="https://www.iprofesional.com/economia/471150-cual-sera-la-inflacion-de-diciembre-y-como-cerrara-2026-segun-los-analistas-del-rem">iProfesional</a>).</li>
+<li>Vencimientos de enero a octubre, Tesoro y Bopreal (<a href="https://rosariofinanzas.ar/noticias/el-desafio-de-los-vencimientos-de-deuda-cuantos-dolares-tendra-que-conseguir-el-gobierno-mes-a-mes-en-2027">Rosario Finanzas</a>). Otras fuentes dan totales de hasta US$ 28.400 millones para el año.</li>
+<li>Deuda en pesos en manos privadas que vence antes de octubre: unos US$ 50.000 millones (<a href="https://www.infobae.com/opinion/2026/12/22/que-espera-el-mercado-para-argentina-en-2027/">Infobae</a>). Bonar 2027: US$ 2.000 millones de capital (<a href="https://mptnoticias.com/deuda-2027-los-dolares-que-debera-pagar-argentina-y-cuando-vencen/">Misiones Para Todos</a>).</li></ul></div>
+<div><h3>Cómo reacciona la economía</h3><ul>
+<li>Cada mes: dólares que tenías, más compras y financiamiento, menos vencimientos y compras por miedo.</li>
+<li>El riesgo país sube si quedan pocos dólares, si sube la inflación o si cae el apoyo.</li>
+<li>El miedo electoral crece de julio a octubre, y más con riesgo e inflación altos.</li>
+<li>El dólar sube cada mes al ritmo de la inflación, y más rápido si quedan pocas reservas o si el riesgo pasa los 1.000 puntos.</li><li>Podés usar una palanca por mes. Repetir la misma rinde menos o cuesta más.</li><li>En cada partida salen tres noticias al azar.</li></ul></div>
+<div><h3>Qué deja afuera</h3><ul>
+<li>Perdés si las reservas netas llegan a cero. En la realidad, Argentina ya funcionó con netas negativas: es una regla del juego.</li>
+<li>El apoyo social arranca en 50 porque sí; no sale de una encuesta.</li>
+<li>La deuda en pesos aparece en una decisión y en las noticias, pero no se sigue mes a mes.</li>
+<li>El Gobierno ya anunció financiamiento para enero. Acá lo decidís vos.</li><li>No dice quién gana la elección.</li></ul></div><button class="b s" id="quit">Ir al inicio</button></section>
+<nav aria-label="Secciones"><button data-t="play"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V9M19 20V9M9.5 20V9M14.5 20V9M3 9l9-6 9 6z"/></svg>Despacho</button><button data-t="agenda"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button><button data-t="info"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Supuestos</button></nav>
+<style>
+#agenda h2,#info h2{font-size:25px;margin-bottom:4px}#wall{margin:12px 0 26px}#wall div{display:grid;grid-template-columns:42px 1fr 34px;gap:8px;align-items:center;font-size:15px;color:var(--mut);height:27px;font-variant-numeric:tabular-nums}#wall i{height:15px;border-radius:0 4px 4px 0;background:#8ab9e6}#wall span{text-align:right}#wall .done i{background:var(--line)}#wall .now{font-weight:700;color:var(--ink)}#wall .now i{background:#e4482f}
+#news{list-style:none;padding:0;margin:8px 0}#news li{border-top:1px solid var(--line);padding:10px 0;font-size:15px}#news b{font-family:'Zilla Slab',Georgia,serif;font-size:18px}#news em{float:right;font-style:normal;font-weight:700}
+#info{font-size:16px}#info h3{font-size:21px;margin:24px 0 10px}#info label{display:grid;grid-template-columns:1fr auto;gap:0 12px;font-weight:600;font-size:15px}#info input{grid-column:1/-1;width:100%;height:44px;accent-color:#e4482f;margin:0 0 8px}#info ul{padding-left:18px;margin:0}#info li{margin-bottom:8px}#info a{color:light-dark(#1d5fa8,#a9d0f5)}#info .b{margin-top:12px}
+#veil{position:absolute;inset:0;background:#050c1ab3;display:flex;align-items:flex-end;animation:f .2s}@keyframes f{from{opacity:0}}#sheet{width:100%;max-height:88%;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:u .3s cubic-bezier(.2,.8,.3,1)}@keyframes u{from{transform:translateY(60%)}}
+#sheet h2{font-size:29px}#sheet .ev{font-weight:700;margin-top:6px}#sheet dl{margin:12px 0 16px}#sheet dl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}#sheet dd{margin:0;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}#sheet .tot{font-size:19px}
+#fin h2{font-size:33px}#fin canvas{width:100%;height:auto;border-radius:14px;display:block;margin:14px 0}#fin .acts{display:grid;gap:10px;margin:16px 0}#fin h3{font-size:20px;margin-top:20px}#fin ol{padding-left:24px;margin:6px 0}#fin li{margin:5px 0}
+</style>
+<div id="drop" role="region" aria-live="polite" hidden></div><div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh"></div></div>
+</div>
+<script id="engine">
+const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const PAY=[4.75,1.23,1.5,1.1,1.345,1.22,6.01,1.205,1.18,3.865,1.3,1.3];
+const BUY=[.8,.9,1.1,1.8,2,1.7,1.2,.8,.5,.2,.6,.8],RUN=[0,0,0,0,0,0,.08,.2,.27,.37,.08,0];
+const BASE={buy:9,fin:5,run:6};
+const cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+const EV=[
+ {t:'Sequía: el campo liquida menos.',f:s=>{s.shock-=1.3;s.risk+=30}},
+ {t:'Cosecha mejor que la esperada.',f:s=>{s.shock+=1.2}},
+ {t:'Suben las tasas en Estados Unidos.',f:s=>{s.rx+=90}},
+ {t:'Una calificadora mejora la nota del país.',f:s=>{s.rx-=100}},
+ {t:'Sube el petróleo: Vaca Muerta exporta más y la nafta aumenta.',f:s=>{s.shock+=.8;s.ix+=.3}},
+ {t:'El Tesoro renueva pocos pesos en la licitación.',f:s=>{s.ix+=.35;s.rx+=50}},
+ {t:'Un escándalo político golpea al Gobierno.',f:s=>{s.sup-=6;s.rx+=50}},
+ {t:'Entran dólares de grandes proyectos de inversión.',f:s=>{s.shock+=.9;s.act+=.2}}];
+const D=[
+{m:0,t:'El 9 de enero vencen US$ 4.400 millones',p:'Es tu primera semana. Los bonistas cobran sí o sí y el mercado mira de dónde sacás la plata.',o:[
+ {t:'Pagar con reservas',d:'Mostrás voluntad de pago y no sumás deuda. Quedás con menos aire para julio.',x:['Riesgo baja','-Dólares justos'],f:s=>{s.rx-=60}},
+ {t:'Pedirles a los bancos',d:'Un préstamo con bonos en garantía. Entran 3.000 millones y devolvés 1.500 en octubre.',x:['Dólares ahora','-Más pagos en octubre'],f:s=>{s.R+=3;s.due[9]=(s.due[9]||0)+1.5;s.later+=1.8;s.rx+=20}},
+ {t:'Emitir un bono caro',d:'Con este riesgo país te prestan poco, a más de 11% anual. No vence hasta después de tu mandato.',x:['Algo de dólares','-Deuda cara'],f:s=>{const k=s.risk>700?2:3;s.R+=k;s.later+=k*1.5;s.rx+=45}}]},
+{m:1,t:'Tarifas: ¿quién paga la luz, el gas y el colectivo?',p:'Los subsidios cuestan caro y las boletas quedaron atrasadas. Nadie quiere tocar esto en un año electoral.',o:[
+ {t:'Actualizar todo ahora',d:'Lo hacés lejos de la elección y ahorrás en subsidios. La boleta llega en marzo.',x:['Riesgo baja','-Más inflación','-Menos apoyo'],f:s=>{s.ix+=1.1;s.sup-=6;s.rp-=55}},
+ {t:'Subir un poco cada mes',d:'Repartís el costo en el año. Siempre hay un aumento en las noticias.',x:['Riesgo baja apenas','-Inflación más lenta en bajar'],f:s=>{s.ip+=.12;s.sup-=2;s.rp-=20}},
+ {t:'Congelar hasta después de votar',d:'Alivio inmediato en cada casa. El atraso se acumula y se importa más energía.',x:['Más apoyo','Menos inflación','-Riesgo sube','-Menos dólares'],f:s=>{s.sup+=5;s.ip-=.15;s.rp+=50;s.flow-=.05}}]},
+{m:2,t:'Llega la cosecha. ¿Qué hacés con el dólar?',p:'De abril a junio entra la mayor parte de los dólares del campo. El precio del dólar decide cuántos entran y cuánto suben los precios.',o:[
+ {t:'Seguir como hasta ahora',d:'El dólar acompaña de cerca a la inflación. Nadie festeja, nadie se asusta.',x:['Sin sobresaltos','-Sin dólares extra'],f:s=>{}},
+ {t:'Dejarlo subir',d:'Exportar rinde más y viajar cuesta más. El salto se nota en el supermercado.',x:['Más dólares','-Más inflación','-Menos apoyo'],f:s=>{s.tc*=1.12;s.flow+=.24;s.ix+=2.3;s.sup-=9;s.runK*=1.05}},
+ {t:'Dejarlo quieto',d:'La inflación baja rápido y la gente lo siente. El campo espera y las importaciones vuelan.',x:['Menos inflación','Más apoyo','-Menos dólares'],f:s=>{s.crawl-=.009;s.flow-=.13;s.ip-=.55;s.sup+=8}}]},
+{m:3,t:'Paritarias: los gremios quieren recuperar lo perdido',p:'Los salarios corrieron detrás de los precios. Si suben mucho, los precios los siguen; si no suben, no hay ventas.',o:[
+ {t:'Ponerles un techo',d:'No homologás aumentos por encima de la inflación que esperás. Hay paros.',x:['Menos inflación','-Menos apoyo','-Menos actividad'],f:s=>{s.ip-=.2;s.sup-=6;s.ap-=.03}},
+ {t:'Que negocien libremente',d:'Empresas y gremios arreglan solos. Mejora el consumo y parte se va a precios.',x:['Más apoyo','Más actividad','-Más inflación','-Algo menos de dólares'],f:s=>{s.ip+=.3;s.sup+=4;s.ap+=.05;s.flow-=.05}},
+ {t:'Dar un bono por única vez',d:'Lo paga el Estado y no queda en el sueldo. Achica el superávit.',x:['Más apoyo','-Riesgo sube','-Algo de inflación'],f:s=>{s.sup+=5;s.rp+=35;s.ix+=.4}}]},
+{m:4,t:'La actividad no arranca y te piden que aflojes',p:'Industria y comercio reclaman. Sobra algo de caja en pesos y todos saben en qué gastarla.',o:[
+ {t:'Cuidar el superávit',d:'No gastás un peso más. El mercado lo premia y la calle lo sufre.',x:['Riesgo baja','-Menos apoyo'],f:s=>{s.rp-=90;s.sup-=5;s.ap-=.04}},
+ {t:'Bajar retenciones',d:'El campo vende lo que guardaba. Recaudás menos y el superávit se achica.',x:['Más dólares pronto','Más actividad','-Riesgo sube'],f:s=>{s.shock+=1.3;s.ap+=.08;s.rp+=55;s.sup+=1}},
+ {t:'Subir jubilaciones y obra pública',d:'El alivio llega rápido al bolsillo. También llega a los precios y a las importaciones.',x:['Más apoyo','Más actividad','-Más inflación','-Menos dólares'],f:s=>{s.sup+=10;s.ap+=.16;s.ip+=.4;s.rp+=70;s.flow-=.12}}]},
+{m:5,t:'Vence una montaña de deuda en pesos',p:'Antes de octubre vencen pesos por unos US$ 50.000 millones en manos privadas. Lo que no se renueva puede ir al dólar.',o:[
+ {t:'Pagar más tasa',d:'Los bancos renuevan casi todo. El crédito a empresas y familias se encarece.',x:['Menos miedo al dólar','-Menos actividad','-Más intereses después'],f:s=>{s.runK*=.88;s.act-=.4;s.ap-=.04;s.later+=1.2}},
+ {t:'Ofrecer bonos atados al dólar',d:'El que teme una devaluación se queda tranquilo. El que asume ese riesgo ahora es el Estado.',x:['Mucho menos miedo al dólar','-Cuenta para 2028','-Riesgo sube'],f:s=>{s.runK*=.75;s.later+=2.2;s.rp+=35}},
+ {t:'Renovar solo una parte',d:'Quedan más pesos en la calle: hay crédito y hay ventas, y también más plata mirando al dólar.',x:['Más actividad','Más apoyo','-Más inflación','-Más miedo al dólar'],f:s=>{s.act+=.4;s.ap+=.04;s.sup+=3;s.ix+=.7;s.runK*=1.15}}]},
+{m:6,t:'Julio: vencen US$ 6.000 millones',p:'Es el pago más grande del año, a tres meses de la elección. ¿Quién te presta ahora?',o:[
+ {t:'Salir a Wall Street',d:'Con riesgo menor a 560 juntás 4.000 millones. Entre 560 y 660, la mitad. Más arriba, nadie compra y quedás expuesto.',x:['Muchos dólares si confían','-Papelón si no'],f:s=>{const k=s.risk<560?4:s.risk<660?2:0;s.R+=k;s.later+=k*1.4;if(!k){s.rx+=130;s.sup-=4;s.note='La colocación fracasó: nadie compró.'}else{s.rx-=20;s.note='Colocaste US$ '+k+'.000 millones.'}}},
+ {t:'Proponer un canje voluntario',d:'Los bonistas aceptan cobrar 2.600 millones después de 2027. Pagás más interés y suena a reestructuración.',x:['Vence menos ahora','-Riesgo sube','-Cuenta para 2028'],f:s=>{s.R+=2.6;s.later+=3.6;s.rx+=110}},
+ {t:'Usar el swap y llamar al Fondo',d:'Entran 3.000 millones con condiciones: ajustar tarifas y gasto antes de votar.',x:['Dólares seguros','-Menos apoyo','-Más inflación'],f:s=>{s.R+=3;s.later+=3.2;s.sup-=9;s.ix+=.5;s.ap-=.05}}]},
+{m:7,t:'Los gobernadores piden plata',p:'La recaudación cayó y las provincias no cierran sus cuentas. Necesitás sus votos en el Congreso.',o:[
+ {t:'Decirles que no',d:'La caja nacional no se toca. Las provincias recortan obras y te culpan.',x:['Riesgo baja','-Menos apoyo'],f:s=>{s.rp-=45;s.sup-=5}},
+ {t:'Repartir fondos por votos',d:'Salen leyes que las empresas esperaban. El superávit se achica.',x:['Más apoyo','Más actividad','-Riesgo sube'],f:s=>{s.sup+=4;s.ap+=.05;s.rp+=45}},
+ {t:'Dejar que tomen deuda afuera',d:'Colocan bonos en dólares y te venden esos dólares. Se los vas a tener que devolver algún día.',x:['Más dólares','-Cuenta para 2028','-Riesgo sube apenas'],f:s=>{s.R+=.9;s.later+=1.3;s.rx+=30;s.sup+=1}}]},
+{m:8,t:'Faltan semanas para votar y todos compran dólares',p:'Pasa en cada elección: ahorristas y empresas se cubren. Podés frenarlos, pero ninguna forma es gratis.',o:[
+ {t:'Vender reservas',d:'Mostrás poder de fuego y el dólar se calma. Gastás 1.300 millones.',x:['Riesgo baja','Precios calmos','-Menos dólares'],f:s=>{s.fx-=.015;s.R-=1.3;s.runK*=.62;s.rx-=90;s.ix-=.2;s.sup+=2}},
+ {t:'Subir la tasa de interés',d:'Conviene quedarse en pesos. El crédito se corta y las ventas caen.',x:['Menos corrida','-Menos actividad','-Menos apoyo'],f:s=>{s.runK*=.6;s.act-=.7;s.ap-=.12;s.sup-=6}},
+ {t:'Limitar la compra de dólares',d:'La corrida se corta en seco. Vuelve el cepo, y con él la brecha.',x:['Casi sin corrida','-Riesgo sube mucho','-Menos apoyo'],f:s=>{s.runK*=.25;s.rx+=210;s.rp+=80;s.sup-=9;s.ix+=.25;s.flow-=.2}}]},
+{m:9,t:'Vence el Bonar 2027, a días de votar',p:'Son US$ 2.000 millones, más lo que toca pagarle al Fondo. Es el último pago grande de tu año.',o:[
+ {t:'Pagar todo en efectivo',d:'Cumplís en la semana más difícil y el mercado lo anota. La caja queda al límite.',x:['Riesgo baja','-Dólares justos'],f:s=>{s.rx-=110;s.sup+=2}},
+ {t:'Cambiarlo por un bono a 2029',d:'Más de la mitad acepta esperar, a cambio de una tasa mejor.',x:['Vence menos ahora','-Cuenta para después','-Riesgo sube'],f:s=>{s.R+=1.2;s.later+=1.8;s.rx+=70}},
+ {t:'Un dólar especial para el campo',d:'Por unas semanas pagás más por cada dólar exportado. Entran hoy los de noviembre.',x:['Dólares ahora','-Menos dólares después','-Más inflación'],f:s=>{s.R+=1.6;s.shock-=1.5;s.ix+=.5}}]}];
+function rnd(s){s.seed=(s.seed*16807)%2147483647;return s.seed/2147483647}
+function nuevo(a,seed){const s={a:{...a},seed:seed||1+Math.floor(Math.random()*2e9),m:0,R:12.2,risk:791,inf:1.9,act:0,sup:50,flow:0,shock:0,rx:0,rp:0,ix:0,ip:0,ap:0,runK:1,due:{},later:0,picks:[],hist:[12.2],news:[],over:'',ev:{},tc:1628,crawl:0,fx:0,uses:{},used:'',levers:[]};
+ const d=[0,1,2,3,4,5,6,7];s.p0=foto(s);for(const m of[1,5,7])s.ev[m]=d.splice(Math.floor(rnd(s)*d.length),1)[0];return s}
+function foto(s){return{risk:s.risk,inf:s.inf,sup:s.sup,tc:s.tc,R:s.R}}
+function elegir(s,i){const d=D[s.picks.length];s.note='';d.o[i].f(s);s.picks.push(i)}
+function mes(s){const m=s.m,n=[];let ev='';
+ const note=s.note;if(s.note){n.push(s.note);s.note=''}
+ if(m in s.ev){const e=EV[s.ev[m]];e.f(s);ev=e.t}
+ s.tc*=1+cl(s.inf/100+s.crawl+s.fx+(s.R<3?.012:0)+(s.risk>1000?.008:0),-.02,.3);s.fx*=.3;const fear=cl(1+(s.risk-700)/800+(s.inf-1.9)/4+(45-s.sup)/60,.4,2.4),sh=s.shock*.5;s.shock-=sh;
+ const inn=BUY[m]*s.a.buy/12.4+s.a.fin/12+s.flow+sh,pay=PAY[m]+(s.due[m]||0),run=RUN[m]*s.a.run*fear*s.runK;
+ s.R+=inn-pay-run;s.rx*=.8;s.ix*=.62;
+ s.inf=cl(s.inf+.45*(1.85-.022*m+s.ip+s.ix-s.inf)+(s.risk>1100?.12:0),.3,20);
+ const tgt=560+Math.max(0,8-s.R)*48+(s.inf-1.8)*70+(50-s.sup)*4+s.rp+s.rx;s.risk=cl(s.risk+.45*(tgt-s.risk),320,2600);
+ const g=.14+s.ap-(s.risk-700)/7000;s.act+=g;s.sup=cl(s.sup+g*3-(s.inf-1.65)*1.7-.35,0,100);
+ n.push('Entraron '+f1(inn)+' y se pagaron '+f1(pay)+(run>.15?'. Por miedo se fueron '+f1(run):'')+'.');
+ s.hist.push(s.R);s.news.unshift({m,x:n.join(' '),ev,R:s.R,inn,pay,run,note,lev:s.used,p:s.p0});s.p0=foto(s);s.used='';s.m++;
+ if(s.R<=0)s.over='caja';else if(s.sup<=12)s.over='apoyo';else if(s.inf>=6)s.over='inflacion';else if(s.m==12)s.over='llego'}
+const L={
+devaluar:{n:'Devaluar',b:'Devaluar 15%',q:'Subir de golpe el precio oficial del dólar.',s:'Exportar rinde más, importar cuesta más y entran dólares a las reservas.',c:'Los precios suben detrás del dólar y el salario compra menos. Repetirlo asusta: todos esperan la próxima.',x:['Más reservas','-Más inflación','-Menos apoyo'],
+ f:(s,n)=>{s.tc*=1.15;s.shock+=n?.6:1;s.flow+=n?0:.07;s.ix+=1.9+n*.6;s.sup-=8+n*4;s.runK*=n?1.12:.95}},
+emitir:{n:'Emitir',b:'Emitir pesos',q:'El Banco Central fabrica pesos para el Estado.',s:'Paga sueldos, jubilaciones y obras sin subir impuestos ni pedir prestado.',c:'Hay más pesos y las mismas cosas para comprar: suben los precios y el dólar. Cada vez que lo repetís, pega más.',x:['Más apoyo','Más actividad','-Más inflación','-Riesgo sube'],
+ f:(s,n)=>{s.sup+=7;s.act+=.35;s.ix+=1.6+n*.9;s.ip+=.16+n*.05;s.rp+=30;s.runK*=1.09;s.fx+=.012}},
+tasa:{n:'Subir tasa',b:'Subir la tasa',q:'Pagar más interés a quien se queda en pesos.',s:'Menos gente corre al dólar y la inflación se enfría.',c:'El crédito se encarece, las ventas caen y el Estado paga más intereses.',x:['Menos inflación','Menos miedo al dólar','-Menos actividad','-Menos apoyo'],
+ f:(s,n)=>{s.runK*=.87;s.ix-=.45;s.fx-=.01;s.act-=.4;s.ap-=.05;s.sup-=4+n;s.later+=.5}},
+vender:{n:'Vender US$',b:'Vender US$ 1.000 millones',q:'Usar reservas para bajar o frenar el dólar.',s:'Calma el dólar enseguida y muestra poder de fuego.',c:'Esos dólares ya no están para pagar deuda. Si quedan pocos, el mercado huele el final.',x:['Dólar baja','Riesgo baja','-Menos reservas'],
+ f:(s,n)=>{s.R-=1;s.tc*=.975;s.fx-=.012;s.ix-=.35;s.rx-=60;s.sup+=2;s.runK*=.88+n*.04}}};
+function palanca(s,k){if(s.used||s.over)return;const n=s.uses[k]||0;L[k].f(s,n);s.uses[k]=n+1;s.used=k;s.levers.push([s.m,k])}
+const f1=x=>x.toFixed(1).replace('.',',').replace('-','−');
+</script>
+<script>{
+const $=i=>document.getElementById(i),app=$('app'),KEY='ministro-partida';
+let A={...BASE},S=null,sel=-1,open=0,dl=null,best=0,tab='play',drop='';
+try{best=+localStorage.getItem('ministro-meses')||0}catch{}
+$('bills').innerHTML=Array.from({length:14},(_,i)=>`<g transform="translate(${617+(i%3)*32} ${198+Math.floor(i/3)*40+(i%2)*9}) rotate(${i%2?9:-8})"><rect width="25" height="13" rx="1.5" fill="#cfeee3"/><circle cx="12.5" cy="6.5" r="3.6" fill="#1f7a6e"/></g>`).join('');
+const pos=x=>f1(Math.max(0,x)),plata=x=>'$'+Math.round(x).toLocaleString('es-AR'),state=()=>({A,v:3,S,open});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}self.claude?.hot?.snapshot?.(state)}
+function show(t){cerrar();tab=t;for(const i of['play','agenda','info'])$(i).hidden=i!=t;document.querySelectorAll('nav button').forEach(b=>b.dataset.t==t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$(t).scrollTop=0}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
+function paint(){const s=S,m=s.over||open?s.m-1:s.m,bad=s.R<3||s.risk>1050||s.sup<28||s.inf>3.2,good=s.R>8&&s.risk<720&&s.sup>42;
+ $('water').style.transform=`translateY(${196*(1-cl(s.R/16,.02,1))}px)`;$('board').textContent=plata(s.tc);$('cal').textContent=MES[m].slice(0,3).toUpperCase();$('mon').textContent=MES[m];
+ $('dots').innerHTML=MES.map((_,i)=>`<i class="${i<m?'on':i==m?'now':''}"></i>`).join('');
+ $('sky').style.fill=bad?'#66708a':good?'#8ab9e6':'#9fb4cf';$('sun').style.opacity=bad?0:1;$('cloud').style.fill=bad?'#465069':'#fff';
+ $('mouth').setAttribute('d',bad?'M376 272q14 -12 28 0':good?'M374 264q16 15 32 0':'M378 268h24');$('b1').setAttribute('d',bad?'M363 210l18 7':'M363 214l18 -1');$('b2').setAttribute('d',bad?'M399 217l18 -7':'M399 213l18 1');$('sweat').setAttribute('opacity',bad?1:0);
+ const V='<svg viewBox="0 0 14 8" aria-hidden="true"><path d="M2 1l5 5 5-5"/></svg>';
+ $('hud').innerHTML=[['reservas','Reservas',pos(s.R),s.R<3],['dolar','Dólar',plata(s.tc),s.tc>2600],['riesgo','Riesgo',Math.round(s.risk),s.risk>1000],['inflacion','Inflación',f1(s.inf)+'%',s.inf>3],['actividad','Actividad',(s.act>=.05?'+':'')+f1(s.act)+'%',s.act<-1],['apoyo','Apoyo',Math.round(s.sup),s.sup<28]].map(r=>`<button data-c="${r[0]}" id="h-${r[0]}" class="${r[3]?'hot':''}" aria-expanded="${drop==r[0]}"><span>${r[1]}</span><b>${r[2]}</b>${V}</button>`).join('');
+ $('lev').hidden=!!s.over||s.picks.length>=D.length;$('lev').innerHTML=Object.keys(L).map(k=>`<button data-c="${k}" id="l-${k}" class="${s.used&&s.used!=k?'off':''}" aria-expanded="${drop==k}">${s.used==k?'✓ ':''}${L[k].n}${V}</button>`).join('');
+ $('wall').innerHTML=PAY.map((v,i)=>{const t=v+(s.due[i]||0);return`<div class="${i<m?'done':i==m?'now':''}">${MES[i].slice(0,3)}<i style="width:${t/6.4*100}%"></i><span>${f1(t)}</span></div>`}).join('');
+ $('news').innerHTML=s.news.length?s.news.map(n=>`<li><em>Quedan ${pos(n.R)}</em><b>${MES[n.m]}</b><br>${n.lev?`Palanca: ${L[n.lev].n.toLowerCase()}. `:''}${n.ev?`<strong>${n.ev}</strong> `:''}${n.x}</li>`).join(''):'<li>Recién asumís. Acá vas a ver cada mes.</li>'}
+function ask(){const i=S.picks.length,d=D[i];sel=-1;$('phone').classList.remove('ring');void $('phone').getBoundingClientRect();$('phone').classList.add('ring');
+ $('q').innerHTML=`<h2 tabindex="-1">${d.t}</h2><p class="lead">${d.p}</p>${d.o.map((o,k)=>`<button class="opt" id="op${k}" data-k="${k}" aria-pressed="false"><h3>${o.t}</h3><p>${o.d}</p><div class="fx">${o.x.map(x=>x[0]=='-'?`<span class="dn">− ${x.slice(1)}</span>`:`<span class="up">+ ${x}</span>`).join('')}</div></button>`).join('')}<p class="lead hint" id="hint">Tocá una opción para ver el detalle</p><button class="b" id="go" hidden>Decidir</button>`;$('play').scrollTop=0}
+$('q').onclick=e=>{const o=e.target.closest('.opt');if(o){sel=+o.dataset.k;document.querySelectorAll('.opt').forEach((x,i)=>x.setAttribute('aria-pressed',i==sel));$('hint').hidden=true;$('go').hidden=false;o.after($('go'));o.scrollIntoView({block:'nearest'});$('go').scrollIntoView({block:'nearest'});return}
+ if(e.target.id=='go'&&sel>=0&&!open){elegir(S,sel);avanzar()}};
+function avanzar(){cerrar();mes(S);open=1;paint();sheet();save()}
+function sheet(){const n=S.news[0],P=n.p,d=(a,b,u,k)=>{const x=k?f1(Math.abs(a-b)):Math.round(Math.abs(a-b));return x==0||x=='0,0'?'igual':(a>b?'sube ':'baja ')+x+u};
+ $('sheet').innerHTML=`<h2 id="sh">${MES[n.m]}</h2>${n.lev?`<p class="ev">Usaste la palanca: ${L[n.lev].n.toLowerCase()}.</p>`:''}${n.note?`<p class="ev">${n.note}</p>`:''}${n.ev?`<p class="ev">${n.ev}</p>`:''}<dl><div><dt>Entraron</dt><dd class="up">+${f1(n.inn)}</dd></div><div><dt>Pagaste deuda</dt><dd class="dn">−${f1(n.pay)}</dd></div>${n.run>.05?`<div><dt>Se fueron por miedo</dt><dd class="dn">−${f1(n.run)}</dd></div>`:''}<div class="tot"><dt>Te quedan</dt><dd>US$ ${pos(n.R)} mil M</dd></div><div><dt>Dólar</dt><dd>${plata(P.tc)} → ${plata(S.tc)}</dd></div><div><dt>Riesgo país</dt><dd>${d(S.risk,P.risk,'')}</dd></div><div><dt>Inflación mensual</dt><dd>${d(S.inf,P.inf,' puntos',1)}</dd></div><div><dt>Apoyo social</dt><dd>${d(S.sup,P.sup,'')}</dd></div></dl><button class="b" id="next">${S.over?'Ver cómo terminó':'Seguir'}</button>`;
+ $('veil').hidden=false;$('next').onclick=()=>{$('veil').hidden=true;open=0;show('play');if(S.over){paint();fin();save()}else if(S.picks.length<D.length){paint();ask();save()}else avanzar()};$('next').focus({preventScroll:true})}
+function finText(){const s=S,M=MES[s.m-1].toLowerCase();return{caja:['Te quedaste sin dólares en '+M,'Vencía más de lo que tenías. Hay que anunciar una reestructuración en cadena nacional.'],apoyo:['Te pidieron la renuncia en '+M,'Las cuentas todavía cerraban. La paciencia de la calle, no.'],inflacion:['La inflación se disparó en '+M,'Los precios se te fueron de las manos y con ellos el plan.'],llego:s.later>8.5?['Llegaste, y le dejaste la cuenta al próximo','Pagaste 2027 pateando deuda. El problema no desapareció: se mudó a 2028 y más allá.']:s.R>3?['Llegaste a diciembre con aire','Pagaste todo y quedó un colchón. Pocos ministros pueden decirlo.']:['Llegaste a diciembre con lo justo','Pagaste todo, pero cualquier sorpresa más y no la contabas.']}[s.over]}
+function fin(){const[t,p]=finText(),n=S.over=='llego'?12:S.m-1;if(n>best){best=n;try{localStorage.setItem('ministro-meses',n)}catch{}}
+ $('q').innerHTML=`<div id="fin"><h2 tabindex="-1">${t}</h2><p class="lead">${p}</p><canvas id="card" width="1080" height="1080" role="img" aria-label="Tarjeta con el resultado y la curva de dólares"></canvas><div class="acts"><button class="b" id="again">Jugar de nuevo</button><button class="b s" id="share">Compartir resultado</button><button class="b s" id="img" hidden>Guardar imagen</button><button class="b s" id="same">Repetir con las mismas noticias</button></div><h3>Tus decisiones</h3><ol>${S.picks.map((k,i)=>`<li>${MES[D[i].m]}: <b>${D[i].o[k].t}</b></li>`).join('')}</ol><p>Palancas: <b>${S.levers.length?S.levers.map(([m,k])=>L[k].n.toLowerCase()+' ('+MES[m].slice(0,3).toLowerCase()+')').join(', '):'ninguna'}</b>.</p><p>El dólar terminó en <b>${plata(S.tc)}</b>.</p><p>Deuda e intereses que pasaste para más adelante: <b>US$ ${f1(S.later)} mil millones</b>.</p></div>`;
+ $('again').onclick=()=>start();$('same').onclick=()=>start(S.s0);
+ $('share').onclick=async()=>{const x=`Fui ministro de Economía en 2027: ${t.charAt(0).toLowerCase()+t.slice(1)}. Me quedaron US$ ${pos(S.R)} mil millones y riesgo país ${Math.round(S.risk)}. ¿Vos llegás a diciembre?`;if(!self.claude&&navigator.share){try{await navigator.share({text:x,url:self.name=='juego'?new URL('../#ministro',location.href).href:location.href});return}catch(e){if(e.name=='AbortError')return}}try{await navigator.clipboard.writeText(x);$('share').textContent='Texto copiado'}catch{$('share').textContent='No se pudo copiar'}};
+ $('img').onclick=()=>$('card').toBlob(async b=>{try{if(self.name=='juego'){parent.postMessage({imagen:b,nombre:'ministro-2027.png'},'*');return}if(dl)await dl.save({filename:'ministro-2027.png',data:b});else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ministro-2027.png';a.click()}}catch{}});
+ $('img').hidden=!(dl||!self.claude||self.name=='juego');$('play').scrollTop=0;document.fonts?document.fonts.ready.then(()=>draw(t)):draw(t)}
+function draw(t){const c=$('card');if(!c)return;const g=c.getContext('2d'),F="'Zilla Slab',Georgia,serif",Q="'Public Sans',sans-serif";g.fillStyle='#13284c';g.fillRect(0,0,1080,1080);
+ g.fillStyle='#c9def3';g.font='600 34px '+Q;g.fillText('Sé ministro de Economía, 2027',64,96);
+ g.fillStyle='#fff';g.font='700 86px '+F;let y=204,l='';for(const w of t.split(' ')){if(g.measureText(l+w).width>950){g.fillText(l,64,y);y+=88;l=''}l+=w+' '}g.fillText(l,64,y);
+ const x0=64,x1=1016,y0=830,h=340,mx=Math.max(14,...S.hist),X=i=>x0+(x1-x0)*i/12,Y=v=>y0-Math.max(0,v)/mx*h,k=S.hist.length-1;
+ g.beginPath();g.moveTo(X(0),y0);S.hist.forEach((v,i)=>g.lineTo(X(i),Y(v)));g.lineTo(X(k),y0);g.fillStyle='#2a9d8f';g.fill();
+ g.beginPath();S.hist.forEach((v,i)=>g.lineTo(X(i),Y(v)));g.strokeStyle='#8ee0cf';g.lineWidth=8;g.stroke();g.fillStyle='#4a6a9c';g.fillRect(x0,y0,x1-x0,3);g.beginPath();g.arc(X(k),Y(S.hist[k]),15,0,7);g.fillStyle=S.over=='llego'?'#fff':'#f0634b';g.fill();
+ g.fillStyle='#c9def3';g.font='600 28px '+Q;g.textAlign='center';MES.forEach((m,i)=>g.fillText(m[0],X(i+.5),y0+42));g.textAlign='left';
+ [[pos(S.R)+' mil M','dólares'],[Math.round(S.risk),'riesgo país'],[f1(S.inf)+'%','inflación'],[Math.round(S.sup)+'/100','apoyo']].forEach((r,i)=>{const x=64+[0,280,540,780][i];g.fillStyle='#fff';g.font='700 46px '+F;g.fillText(r[0],x,964);g.fillStyle='#c9def3';g.font='600 28px '+Q;g.fillText(r[1],x,1006)})}
+const C={
+reservas:['Reservas','Los dólares del Banco Central, descontando lo que debe a corto plazo.','Pagar vencimientos de deuda, enfrentar corridas y calmar al dólar.','Si llegan a cero, perdés. Lo que vendés hoy falta mañana.',s=>`US$ ${pos(s.R)} mil millones. En lo que queda del año vencen ${f1(PAY.slice(s.m).reduce((a,b)=>a+b,0)+Object.entries(s.due).filter(([m])=>m>=s.m).reduce((a,b)=>a+b[1],0))}.`],
+dolar:['Dólar','Cuántos pesos cuesta un dólar mayorista: el tipo de cambio.','Si está alto, conviene exportar y entran dólares. Si está quieto, ayuda a bajar la inflación.','Si salta, empuja los precios. Si se atrasa, todos quieren comprarlo barato.',s=>`${plata(s.tc)}. Arrancó el año en $1.628.`],
+vencimientos:['Vencimientos','Las fechas en que hay que devolver deuda en dólares, con intereses.','Saber cuándo vas a necesitar los dólares. Enero, julio y octubre son los meses pesados.','No pagar es caer en default. Patearlos cuesta más interés después.',s=>s.m>11?'Ya pasó todo el año.':`En ${MES[s.m].toLowerCase()} vencen US$ ${f1(PAY[s.m]+(s.due[s.m]||0))} mil millones.`],
+riesgo:['Riesgo país','La tasa extra que pide el mercado para prestarle a Argentina, comparada con Estados Unidos.','Mide la confianza. Si baja, podés pedir prestado para pagar lo que vence.','Si sube mucho, nadie te presta y todo sale de las reservas.',s=>`${Math.round(s.risk)} puntos: unos ${f1(s.risk/100)} puntos más de interés por año.`],
+inflacion:['Inflación','Cuánto suben los precios en el mes.','Baja con un dólar quieto, menos emisión y tasa alta.','Come salarios y apoyo. Si pasa el 6% mensual, perdés.',s=>`${f1(s.inf)}% por mes. A este ritmo son ${Math.round(((1+s.inf/100)**12-1)*100)}% en un año.`],
+actividad:['Actividad','Cuánto creció la economía desde enero: producción, ventas y empleo.','Cuando crece, sube el apoyo.','La frenan la tasa alta, el ajuste y el riesgo país alto.',s=>`${s.act>=.05?'+':''}${f1(s.act)}% desde enero.`],
+apoyo:['Apoyo social','La paciencia de la gente con tu gestión, de 0 a 100.','Te deja tomar medidas duras cuando hacen falta.','Si baja de 12, te piden la renuncia. También asusta al mercado.',s=>`${Math.round(s.sup)} de 100. Es un puntaje del juego, no una encuesta.`]};
+function cerrar(){if(!drop)return;drop='';$('drop').hidden=true;document.querySelectorAll('[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded',false))}
+function abrir(k){if(drop==k){cerrar();return}cerrar();drop=k;const jugando=!app.classList.contains('home'),s=S||nuevo(A,1),l=L[k],c=l?[l.n=='Emitir'?'Emisión de dinero':l.n,l.q,l.s,l.c]:C[k],e=$('drop'),puede=l&&jugando&&!s.over&&s.picks.length<D.length;
+ e.innerHTML=`<button id="x" aria-label="Cerrar">×</button><h2>${c[0]}</h2><p>${c[1]}</p><p><b class="up">Para qué sirve:</b> ${c[2]}</p><p><b class="dn">Cuidado:</b> ${c[3]}</p>${c[4]&&jugando?`<p><b>Ahora:</b> ${c[4](s)}</p>`:''}${l?`<div class="fx">${l.x.map(x=>x[0]=='-'?`<span class="dn">− ${x.slice(1)}</span>`:`<span class="up">+ ${x}</span>`).join('')}</div>`:''}${puede?(s.used?`<p class="lead">Ya usaste una palanca este mes. Vuelven el mes que viene.</p>`:`<button class="b" id="tirar">${l.b}</button><p class="lead hint">Una palanca por mes, además de tu decisión</p>`):''}`;
+ const top=jugando?($('lev').hidden?$('hud').offsetTop+$('hud').offsetHeight:$('lev').offsetTop+$('lev').offsetHeight):$('stage').offsetTop+$('stage').offsetHeight;
+ e.style.top=top+'px';e.style.maxHeight=app.clientHeight-top+'px';e.hidden=false;e.scrollTop=0;e.style.animation='none';void e.offsetWidth;e.style.animation='';document.querySelectorAll(`button[data-c="${k}"]`).forEach(b=>b.setAttribute('aria-expanded',true));
+ $('x').onclick=cerrar;if($('tirar'))$('tirar').onclick=()=>{palanca(S,k);cerrar();if(k=='emitir'){$('paper').classList.remove('go');void $('paper').getBoundingClientRect();$('paper').classList.add('go')}
+  if(S.R<=0){S.R=0;S.over='caja';S.hist.push(0);S.m++;paint();show('play');fin()}else paint();save()}}
+app.addEventListener('click',e=>{if($('drop').contains(e.target)||!e.target.isConnected)return;const b=e.target.closest('[data-c]');b?abrir(b.dataset.c):cerrar()});
+app.addEventListener('keydown',e=>{const g=e.target.closest?.('g[data-c]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();abrir(g.dataset.c)}if(e.key=='Escape')cerrar()});
+function start(seed){const z=seed||1+Math.floor(Math.random()*2e9);S=nuevo(A,z);S.s0=z;enter()}
+function enter(){cerrar();app.classList.remove('home');$('home').hidden=true;$('veil').hidden=true;show('play');paint();if(open)sheet();else S.over?fin():ask();save()}
+function home(){cerrar();app.classList.add('home');$('home').hidden=false;const c=S&&!S.over;$('cont').hidden=!c;if(c)$('cont').textContent='Seguir en '+MES[S.m-(open?1:0)].toLowerCase();$('new').textContent=c?'Empezar de cero':'Asumir el cargo';$('new').className=c?'b s':'b';$('rec').textContent=best?(best>=12?'Tu récord: llegaste a diciembre.':'Tu récord: aguantaste hasta '+MES[best].toLowerCase()+'.'):''}
+$('new').onclick=()=>{open=0;start()};$('cont').onclick=enter;$('quit').onclick=home;
+const sl=()=>{for(const k in BASE){$('a-'+k).value=A[k];$('o-'+k).textContent='US$ '+f1(+A[k])+' mil M'}};
+for(const k in BASE)$('a-'+k).oninput=e=>{A[k]=+e.target.value;$('o-'+k).textContent='US$ '+f1(A[k])+' mil M';save()};
+$('apply').onclick=()=>{open=0;start()};$('reset').onclick=()=>{A={...BASE};sl();save()};
+function boot(d){let hot=d?.v==3&&d.S?.hist;if(!hot)try{d=JSON.parse(localStorage.getItem(KEY))||d}catch{}
+ if(d?.A)A={...BASE,...d.A};if(d?.v==3&&d.S?.hist){S=d.S;open=d.open?1:0}sl();home();if(hot)enter()}
+self.claude?.hot?.ready?self.claude.hot.ready(boot):boot(self.claude?.hot?.data??{});
+self.claude?.use?.('downloads').then(x=>{dl=x;if(x&&$('img'))$('img').hidden=false}).catch(()=>{});
+}</script>
+</body></html>

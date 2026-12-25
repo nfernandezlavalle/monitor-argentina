@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dibujá la curva</title>
+<meta name="claude:search" content="Juego de cinco rondas sobre la economía argentina. Se ve el comienzo de una serie, como la inflación o las reservas, y el jugador dibuja con el dedo cómo siguió. Después aparece la curva real y un puntaje. Parecido a los gráficos de You draw it.">
+<link rel="stylesheet" href="../comun.css"><style>
+#g{display:block;width:100%;height:clamp(230px,44vh,380px);touch-action:none;background:var(--card);border-radius:12px;cursor:crosshair}#g text{font:600 13px 'Public Sans',system-ui,sans-serif;fill:var(--mut)}
+.pt{font:700 44px/1 'Zilla Slab',Georgia,serif}h2{font-size:26px}
+.tab div{display:grid;grid-template-columns:1fr 90px 44px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.tab i{height:10px;border-radius:5px;background:linear-gradient(90deg,#cf3a22 var(--w),var(--line) var(--w))}.tab b{text-align:right}
+</style></head><body class="juego" style="--c:#b5311b"><main id="app"><header class="cab"><h1>Dibujá la curva</h1><p id="sub">Ves el comienzo. ¿Cómo siguió?</p><div class="pasos" id="pasos"></div></header><section class="cuerpo" id="c"></section></main>
+<script src="../comun.js"></script><script src="datos.js"></script>
+<script>{
+let r=0,pts=[],dib=[],ult=-1,visto=false;const W=()=>$('g').clientWidth,H=()=>$('g').clientHeight,M={l:44,r:12,t:16,b:28};
+const S=()=>SERIES[r],fecha=i=>{const[a,m]=S().desde.split('-').map(Number),n=m-1+i;return[a+Math.floor(n/12),n%12]},ff=i=>{const[a,m]=fecha(i);return MES3[m]+' '+a};
+const top=()=>{const m=Math.max(...S().v)*1.35,p=10**Math.floor(Math.log10(m));return[1,1.5,2,3,4,5,6,8,10].map(x=>x*p).find(x=>x>=m)};
+const X=i=>M.l+(W()-M.l-M.r)*i/(S().v.length-1),Y=v=>M.t+(H()-M.t-M.b)*(1-v/top());
+const via=(f,a,b)=>{let d='';for(let i=a;i<=b;i++){const v=f(i);if(v==null)break;d+=(d?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}return d};
+function pinta(){if(!$('g'))return;const s=S(),n=s.v.length,t=top();let h='';
+ for(let k=0;k<=4;k+=1){const v=t*k/4;h+=`<path d="M${M.l} ${Y(v)}H${W()-M.r}" stroke="var(--line)"/><text x="${M.l-6}" y="${Y(v)+4}" text-anchor="end">${num(v,t<10?1:0)}</text>`}
+ for(let i=0;i<n;i++){const[a,m]=fecha(i);if(!m&&(W()>420||a%2))h+=`<text x="${X(i)}" y="${H()-8}" text-anchor="${i?'middle':'start'}">${a}</text>`}
+ h+=`<path d="M${X(s.corte)} ${M.t}V${H()-M.b}" stroke="var(--mut)" stroke-dasharray="3 5"/>`;
+ h+=`<path d="${via(i=>s.v[i],0,s.corte)}" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>`;
+ if(dib.length>s.corte+1)h+=`<path d="${via(i=>i==s.corte?s.v[i]:dib[i],s.corte,n-1)}" fill="none" stroke="#e4482f" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+ else if(!visto)h+=`<circle cx="${X(s.corte)}" cy="${Y(s.v[s.corte])}" r="9" fill="#e4482f"/><text x="${(X(s.corte)+W()-M.r)/2}" y="${M.t+20}" text-anchor="middle" style="fill:var(--ink);font-size:15px">Dibujá desde el punto rojo</text>`;
+ if(visto)h+=`<path d="${via(i=>s.v[i],s.corte,n-1)}" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>`;
+ $('g').innerHTML=h}
+function pon(x,y){const s=S(),n=s.v.length;let i=Math.round((x-M.l)/(W()-M.l-M.r)*(n-1));i=Math.max(s.corte+1,Math.min(n-1,i));const v=Math.max(0,Math.min(top(),(1-(y-M.t)/(H()-M.t-M.b))*top()));
+ const de=ult>=0?ult:Math.min(dib.length>s.corte+1?dib.length-1:s.corte,i-1),a=de<=s.corte?s.v[s.corte]:dib[de];const p=i>=de?1:-1;for(let k=de;k!=i+p;k+=p)if(k>s.corte)dib[k]=i==de?v:a+(v-a)*(k-de)/(i-de);for(let k=s.corte+1;k<dib.length;k++)dib[k]??=dib[k-1]??s.v[s.corte];ult=i;listo()}
+function listo(){const f=dib.length>=S().v.length;$('ver').disabled=!f;$('ver').textContent=f?'Ver qué pasó':'Llegá hasta el final';$('ver').style.opacity=f?1:.55;pinta()}
+function ronda(){dib=[];ult=-1;visto=false;const s=S();pasos();$('c').innerHTML=`<div><h2 tabindex="-1">${s.n}</h2><p class="lead">${s.q}</p></div><svg id="g" tabindex="0" role="application" aria-label="Gráfico para dibujar. Con el teclado: flechas arriba y abajo cambian el valor, derecha avanza."></svg><div class="fin"><button class="b" id="ver"></button></div>`;
+ const g=$('g'),m=e=>{const b=g.getBoundingClientRect();pon(e.clientX-b.left,e.clientY-b.top)};let ab=false;
+ g.onpointerdown=e=>{if(visto)return;ab=true;ult=-1;try{g.setPointerCapture(e.pointerId)}catch{}m(e)};g.onpointermove=e=>{if(ab&&!visto)m(e)};g.onpointerup=g.onpointercancel=()=>{ab=false;ult=-1};
+ g.onkeydown=e=>{if(visto||!/^Arrow/.test(e.key))return;e.preventDefault();const L=dib.length>s.corte+1?dib.length-1:s.corte,v=L==s.corte?s.v[L]:dib[L],q=top()/40;if(e.key=='ArrowRight'){for(let k=0;k<3&&dib.length<s.v.length;k++)dib[Math.max(dib.length,s.corte+1)]=v}else if(e.key=='ArrowLeft')dib.length=Math.max(s.corte+1,dib.length-3);else if(L>s.corte)dib[L]=Math.max(0,Math.min(top(),v+(e.key=='ArrowUp'?q:-q)));listo()};
+ $('ver').onclick=()=>{if(dib.length>=s.v.length)revela()};listo()}
+function revela(){const s=S(),re=s.v.slice(s.corte+1),rg=Math.max(...s.v)-Math.min(...s.v),e=re.reduce((a,v,i)=>a+Math.abs(v-dib[s.corte+1+i]),0)/re.length,p=Math.round(100*Math.max(0,1-e/(rg*.8)));pts[r]=p;visto=true;pinta();
+ const mx=s.v.indexOf(Math.max(...s.v)),mn=s.v.indexOf(Math.min(...s.v)),u=s.v.length-1,w=v=>num(v)+s.u;
+ document.querySelector('.fin').innerHTML=`<p><span class="pt">${p}</span> de 100. ${p>84?'Lo tenías clarísimo.':p>64?'Muy cerca.':p>40?'Agarraste la idea.':'La realidad fue por otro lado.'}</p><p>El máximo fue ${w(s.v[mx])} en ${ff(mx)}; el mínimo, ${w(s.v[mn])} en ${ff(mn)}. El último dato es ${w(s.v[u])}, de ${ff(u)}.</p><p class="lead">En rojo, tu curva. Fuente: ${s.f}.</p><button class="b" id="sig">${r<SERIES.length-1?'Siguiente curva':'Ver mi puntaje'}</button>`;$('sig').onclick=()=>{r++;r<SERIES.length?ronda():final()};$('sig').scrollIntoView({block:'nearest'})}
+const pasos=()=>$('pasos').innerHTML=SERIES.map((_,i)=>`<i class="${i<=r?'on':''}"></i>`).join('');
+function final(){const t=Math.round(pts.reduce((a,b)=>a+b)/pts.length),rec=Math.max(t,leer('curva-record')||0);guardar('curva-record',rec);
+ const tx=t>84?'Tenés el Excel en la cabeza':t>64?'Seguís los números de cerca':t>40?'Tenés olfato, te faltan datos':'Te sorprendió la realidad';
+ $('c').innerHTML=`<h2 tabindex="-1">${tx}</h2><p><span class="pt">${t}</span> de 100. Tu récord es ${rec}.</p><canvas class="card" id="k" width="1080" height="1080" role="img" aria-label="Tarjeta con tu puntaje"></canvas><div class="fin"><button class="b" id="otra">Jugar otra vez</button><button class="b s" id="sh">Compartir</button><button class="b s" id="im">Guardar imagen</button></div>`;
+ $('otra').onclick=()=>{r=0;pts=[];ronda()};$('sh').onclick=e=>compartir(`Saqué ${t} de 100 dibujando la economía argentina de memoria. ¿Vos cuánto?`,e.target);$('im').onclick=()=>bajar($('k'),'dibuja-la-curva.png');
+ fuentes(()=>{const g=$('k').getContext('2d');g.fillStyle='#b5311b';g.fillRect(0,0,1080,1080);g.fillStyle='#fff';g.font='600 36px '+F2;g.fillText('Dibujá la curva',64,96);g.font='700 80px '+F1;let y=renglones(g,tx,64,200,950,84);g.font='700 200px '+F1;g.fillText(t,64,y+230);g.font='600 36px '+F2;g.fillText('de 100',64+g.measureText('0').width*0+(t>99?350:t>9?240:130),y+230);
+  y=y+310;SERIES.forEach((s,i)=>{const q=y+i*62;g.font='600 30px '+F2;g.fillStyle='#fff';g.fillText(s.n,64,q);g.fillStyle='#ffffff40';g.fillRect(660,q-20,280,18);g.fillStyle='#fff';g.fillRect(660,q-20,2.8*pts[i],18);g.fillText(pts[i],960,q)})})}
+const ro=new ResizeObserver(pinta);ro.observe($('app'));ronda();
+}</script></body></html>

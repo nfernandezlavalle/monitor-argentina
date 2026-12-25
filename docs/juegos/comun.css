@@ -1,0 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Public+Sans:wght@400;600;700&display=swap');
+:root{color-scheme:light dark;--navy:#13284c;--red:#cf3a22;--teal:#17675d;--bg:light-dark(#fff,#0b1222);--ink:light-dark(#111a2b,#e9eff8);--mut:light-dark(#505b70,#a5b3c9);--card:light-dark(#e3effb,#16294a);--line:light-dark(#b9cde3,#2c4470);--bad:light-dark(#b8301a,#ff8d78);--ok:light-dark(#0f6a55,#6fd8bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Public Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:'Zilla Slab',Georgia,serif;line-height:1.08;margin:0;text-wrap:balance}p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;touch-action:manipulation}:focus-visible{outline:3px solid #f0634b;outline-offset:2px}h2:focus{outline:0}
+.b{display:block;width:100%;min-height:50px;background:var(--red);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:700;font-size:17px}.b.s{background:none;color:inherit;border:2px solid var(--line)}.b:active{transform:scale(.98)}
+.lead{color:var(--mut)}.up{color:var(--ok)}.dn{color:var(--bad)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* pantalla de juego */
+body.juego{background:#0c1b36;height:100vh;height:100dvh;overflow:hidden;display:grid;place-items:center}
+#app{width:100%;max-width:560px;height:100%;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto}
+.cab{background:var(--c);color:#fff;padding:16px 18px;flex:none}.cab h1{font-size:28px}.cab p{margin-top:4px}
+.pasos{display:flex;gap:5px;margin-top:12px}.pasos i{flex:1;height:5px;border-radius:3px;background:#ffffff45}.pasos .on{background:#fff}
+.cuerpo{padding:16px 18px 20px;flex:1;display:flex;flex-direction:column;gap:12px}.fin{margin-top:auto;display:grid;gap:10px}
+canvas.card{width:100%;height:auto;border-radius:14px;display:block}
