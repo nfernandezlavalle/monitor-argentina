@@ -1,4 +1,4 @@
-const C='argeconomics-v3',F=['./','index.html','comun.css','2027/index.html','2001/index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='argeconomics-v4',F=['./','index.html','comun.css','2027/index.html','2001/index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^(argeconomics|manejalo)-/.test(x)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // Primero la red, así los cambios llegan; sin conexión, la copia guardada.
