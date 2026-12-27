@@ -524,11 +524,11 @@ const AZAR={
 ],
 };
 const AJUSTE={
- // Cada efecto tiene un número base; el resultado lo multiplica. Con base +20 de apoyo y fuerza 1,5: +30 si sale bien, -10 si sale mal.
+ // Cada efecto tiene un número base; el resultado lo multiplica. Con base +20 de apoyo y fuerza 1,5: +30 si sale bien, +2 si sale mal.
  bien:{pierde:.6},           // si sale bien, lo malo duele 40% menos
- mal:{gana:-.5,pierde:1.25}, // si sale mal, lo bueno se da vuelta y lo malo duele 25% más
+ mal:{gana:.1,pierde:1.6}, // si sale mal, lo bueno casi no llega y lo malo duele 60% más
  prestamo:.4,                // si firmaste un préstamo, la plata entra igual, pero queda menos
- fuerza:{1890:2.1,1952:1.9,1959:1.6,1975:2.5,1985:2,1989:2.5,2001:1.9,2018:1.6,2023:2.1,2027:1},        // cuánto se multiplica lo bueno cuando sale bien, por nivel: más alto = nivel más fácil
+ fuerza:{1890:1.84,1952:1.69,1959:1.44,1975:3,1985:2.15,1989:2.69,2001:2.02,2018:1.78,2023:2.03,2027:0.89},        // cuánto se multiplica lo bueno cuando sale bien, por nivel: más alto = nivel más fácil
  estado:.5,                  // cuánto mueve la probabilidad cómo venís: hasta 25 puntos para cada lado
  min:8,max:92,               // nunca es seguro ni imposible
  humor:3};                   // apoyo que suma o resta una decisión sin otros efectos
@@ -542,11 +542,11 @@ function respaldo(s){const t=(x,l=30)=>cl(x,-l,l);let c;
  else{const z=k=>CURSO[k][0]+(CURSO[k][1]-CURSO[k][0])*s.m/CURSO.n;c={sup:t((s.sup-z('sup'))*.8),conf:t((z('risk')-s.risk)/CURSO.e[1]),R:t((s.R-z('R'))*CURSO.e[0])}}
  return{c,d:cl(c.sup+c.conf+c.R,-50,50)}}
 function chance(s,q,i){const r=respaldo(s);return{p:Math.round(cl(azarDe(q,i)[0]+r.d*AJUSTE.estado,AJUSTE.min,AJUSTE.max)),r}}
-const palabra=p=>p>=60?['Suele salir bien','r3']:p>=30?['Es una apuesta','r2']:['Manotazo de ahogado','r1'];
-function motivo(ok,r){const N={sup:['la gente de tu lado','la gente en contra'],conf:['la confianza a favor','la confianza por el piso'],R:['la caja firme','la caja floja']},
+const palabra=p=>p>=60?['Suele salir bien','r3']:p>=30?['Puede salir bien o mal','r2']:['Suele salir mal','r1'];
+function motivo(ok,r){const N={sup:['apoyo de la gente','poco apoyo de la gente'],conf:['la confianza de los inversores','poca confianza de los inversores'],R:['plata en la caja','poca plata en la caja']},
  [k,v]=Object.entries(r.c).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0],n=N[k][v>0?0:1];
- if(Math.abs(r.d)<8||Math.sign(v)!=Math.sign(r.d))return'Venías parejo: podía salir para cualquier lado.';
- return ok?(r.d>0?'Ayudó que venías con '+n+'.':'Y eso que venías con '+n+'.'):(r.d>0?'Ni venir con '+n+' alcanzó. A veces sale mal.':'Te jugó en contra venir con '+n+'.')}
+ if(Math.abs(r.d)<8||Math.sign(v)!=Math.sign(r.d))return'Podía salir de cualquiera de las dos formas.';
+ return ok?(r.d>0?'Ayudó tener '+n+'.':'Salió bien aunque tenías '+n+'.'):(r.d>0?'Salió mal aunque tenías '+n+'.':'Te perjudicó tener '+n+'.')}
 const SIGNO={R:1,D:1,risk:-1,def:-1,des:-1,sup:1,k:-1,fx:-1,shock:1,rx:-1,rp:-1,dd:-1,vk:-1,inf:-1,act:1,flow:1,ix:-1,ip:-1,ap:1,runK:-1,crawl:-1};
 const elegir0=elegir,mes0=mes,copia=s=>JSON.parse(JSON.stringify(s));
 // Multiplicador de un efecto según el resultado. b: el efecto es bueno; pre: es plata de un préstamo.
@@ -584,7 +584,7 @@ BASE.sue=100;NIV.perillas.push(['sue','Cuánto pesa la suerte en cada decisión'
 {const f=NIV.fperilla;NIV.fperilla=(k,v)=>k=='sue'?v+'%':f(k,v)}
 // Cada indicador, antes y después del mes.
 function cambios(s,n){const a={...s,...n.p},A=NIV.hud(a),B=NIV.hud(s);return B.map((b,i)=>{const[k,g]=conG?[b[0],BUENO[b[0]]]:CAMPO[b[0]],x=(s[k]-a[k])*g;return{n:b[1],a:A[i][2],b:b[2],c:A[i][2]==b[2]?'':x>0?'up':'dn',hot:b[3]}})}
-const probas=()=>`<details class="prob"><summary>Probabilidades de cada decisión</summary><p>Es la chance de que salga bien si venís parejo. Sube o baja hasta 25 puntos según el apoyo, la confianza y la caja que tengas.</p>${D.map((d,q)=>`<h3>${d.t}</h3><ul>${d.o.map((o,i)=>`<li><span>${o.t}</span><b>${azarDe(q,i)[0]}%</b></li>`).join('')}</ul>`).join('')}</details>`;
+const probas=()=>`<details class="prob"><summary>Probabilidades de cada decisión</summary><p>Es la chance de que salga bien. Sube o baja hasta 25 puntos según el apoyo, la confianza y las reservas que tengas.</p>${D.map((d,q)=>`<h3>${d.t}</h3><ul>${d.o.map((o,i)=>`<li><span>${o.t}</span><b>${azarDe(q,i)[0]}%</b></li>`).join('')}</ul>`).join('')}</details>`;
 document.head.insertAdjacentHTML('beforeend',`<style>
 .rie{display:inline-block;font-size:13px;font-weight:700;line-height:1.2;border-radius:6px;padding:3px 8px;margin:3px 0 4px;color:#fff}.r3{background:#17675d}.r2{background:#8a5a00}.r1{background:#b8301a}
 #sheet .cual{color:var(--mut);font-weight:700;font-size:14.5px}#sheet .sello{display:inline-block;font:700 21px/1 'Bitter',Georgia,serif;border-radius:10px;padding:10px 16px;margin:14px 0 10px;color:#fff;animation:sello .35s .7s cubic-bezier(.3,1.6,.5,1) backwards}
