@@ -22,4 +22,27 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r scripts/requirements.txt
-      - run: python probe/probe.py
+      - name: Debt data (BCRA balance sheet, Treasury debt)
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 13 8,22 * *'
+        continue-on-error: true
+        run: python scripts/update_data.py
+      - name: Exchange rate, peso market, fiscal and activity
+        id: macro
+        continue-on-error: true
+        run: python scripts/update_macro.py
+      - name: Commit if anything changed
+        run: |
+          if git diff --quiet -- docs/data; then
+            echo "No changes."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add docs/data
+            git commit -m "Actualizar datos $(date -u +%Y-%m-%d)"
+            git push
+          fi
+      - name: Warn if a source failed
+        if: steps.macro.outcome == 'failure'
+        run: |
+          echo "::error::update_macro.py failed, or an INDEC file could not be read. See the log above."
+          exit 1
