@@ -27,6 +27,7 @@ jobs:
         continue-on-error: true
         run: python scripts/update_data.py
       - name: Exchange rate, peso market, fiscal and activity
+        id: macro
         continue-on-error: true
         run: python scripts/update_macro.py
       - name: Commit if anything changed
@@ -40,3 +41,8 @@ jobs:
             git commit -m "Actualizar datos $(date -u +%Y-%m-%d)"
             git push
           fi
+      - name: Warn if a source failed
+        if: steps.macro.outcome == 'failure'
+        run: |
+          echo "::error::update_macro.py failed, or an INDEC file could not be read. See the log above."
+          exit 1

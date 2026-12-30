@@ -16,7 +16,8 @@ Sitio web estático e instalable (PWA) que muestra la deuda del BCRA, la deuda d
   - `ajustes.csv`: **supuestos propios** para reservas netas (swap con China, REPO, swap con EE.UU.). Se editan a mano.
   - `meta.json`: fechas de actualización y archivos de origen.
 - `scripts/update_data.py` — baja los archivos oficiales y regenera los CSV. Si algún control de consistencia falla, no escribe nada.
-- `scripts/update_macro.py` — regenera `tipo_cambio.csv`, `pesos.csv`, `actividad.csv` y `pib.csv` (ArgentinaDatos, API del BCRA, datos.gob.ar, IMIG de Hacienda). Usa `bcra.csv`, así que corre después de `update_data.py`.
+- `scripts/update_macro.py` — regenera `tipo_cambio.csv`, `pesos.csv`, `actividad.csv` y `pib.csv` (ArgentinaDatos, API del BCRA, INDEC, datos.gob.ar, IMIG de Hacienda). Usa `bcra.csv`, así que corre después de `update_data.py`.
+- `scripts/indec.py` — lee IPC, IPIM, EMAE, comercio exterior y PIB de los archivos del INDEC, que salen el mismo día que cada informe. Si un archivo falla, se conserva lo ya publicado y la corrida termina en rojo.
 - `.github/workflows/update-data.yml` — corre `update_data.py` los días 8 y 22 de cada mes y `update_macro.py` cada día hábil (y ambos a pedido desde la pestaña Actions), y guarda los cambios.
 
 ## Publicar con GitHub Pages

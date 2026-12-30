@@ -48,9 +48,9 @@
       method: [
         'Tipo de cambio y riesgo país: API pública de ArgentinaDatos (argentinadatos.com), que recopila cotizaciones de cierre de fuentes públicas. Valores diarios (días hábiles) desde 2019. Algunas series empiezan después porque no existían antes: tarjeta (dic-2019), cripto (feb-2023), TAMAR (oct-2024) y bandas cambiarias (abr-2025).',
         'Bandas cambiarias: hasta dic-2025, cálculo propio con la regla del BCRA (piso $1.000 y techo $1.400 desde el 14/4/2025, ±1% mensual con ajuste diario); desde ene-2026, la serie oficial del BCRA.',
-        'Inflación: INDEC (IPC base dic-2016 e IPIM base 2015) vía la API de series de tiempo de datos.gob.ar. UVA, CER, tasas, base monetaria, depósitos y préstamos: API de estadísticas del BCRA. Caución: sin fuente oficial abierta.',
+        'Inflación: INDEC (IPC base dic-2016 e IPIM base dic-2015). UVA, CER, tasas, base monetaria, depósitos y préstamos: API de estadísticas del BCRA. Caución: sin fuente oficial abierta.',
         'Fiscal: Informe mensual de ingresos y gastos del Sector Público Nacional no financiero (Secretaría de Hacienda, base caja). Ingresos y gasto primario son la suma de sus componentes. El % del PIB suma, para los últimos 12 meses, cada flujo mensual dividido por el PIB nominal anualizado de su trimestre (INDEC); después del último trimestre publicado, el PIB se extiende con el IPC. El RIPTE de ago-2026 se dejó en blanco porque la fuente repite el valor de junio.',
-        'Actividad, comercio y salarios: INDEC (EMAE, PIB trimestral, ICA) y Secretaría de Trabajo (RIPTE), vía datos.gob.ar. Los valores reales se deflactan con el IPC nacional.'
+        'Actividad, comercio y salarios: INDEC (EMAE, PIB trimestral, ICA) y Secretaría de Trabajo (RIPTE, vía datos.gob.ar). El PIB en dólares del último trimestre puede ser un cálculo propio (PIB en pesos sobre el A3500 promedio) hasta que salga el dato oficial. Los valores reales se deflactan con el IPC nacional.'
       ]
     },
     en: {
@@ -96,9 +96,9 @@
       method: [
         'Exchange rates and country risk: ArgentinaDatos public API (argentinadatos.com), which compiles closing quotes from public sources. Daily values (business days) since 2019. Some series start later because they did not exist before: card (Dec-2019), crypto (Feb-2023), TAMAR (Oct-2024) and exchange-rate bands (Apr-2025).',
         'Exchange-rate bands: until Dec-2025, our own calculation from the Central Bank rule (floor ARS 1,000 and ceiling 1,400 from 14/4/2025, ±1% a month with daily adjustment); from Jan-2026, the official Central Bank series.',
-        'Inflation: INDEC (CPI base Dec-2016 and IPIM base 2015) via the datos.gob.ar time-series API. UVA, CER, rates, monetary base, deposits and loans: Central Bank statistics API. Caución: no open official source.',
+        'Inflation: INDEC (CPI base Dec-2016 and IPIM base Dec-2015). UVA, CER, rates, monetary base, deposits and loans: Central Bank statistics API. Caución: no open official source.',
         'Fiscal: monthly revenue and spending report for the non-financial National Public Sector (Treasury Secretariat, cash basis). Revenue and primary spending are the sum of their components. % of GDP adds, over the last 12 months, each monthly flow divided by the annualized nominal GDP of its quarter (INDEC); after the last published quarter, GDP is extended with the CPI. RIPTE for Aug-2026 is left blank because the source repeats the June value.',
-        'Activity, trade and wages: INDEC (EMAE, quarterly GDP, trade) and the Labor Secretariat (RIPTE), via datos.gob.ar. Real values are deflated with the national CPI.'
+        'Activity, trade and wages: INDEC (EMAE, quarterly GDP, trade) and the Labor Secretariat (RIPTE, via datos.gob.ar). The latest quarter of GDP in dollars may be our own calculation (GDP in pesos over the average A3500 rate) until the official figure is out. Real values are deflated with the national CPI.'
       ]
     }
   };

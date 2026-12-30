@@ -7,7 +7,8 @@ Writes (only if every check passes):
   docs/data/actividad.csv    monthly from 2019: fiscal (IMIG), EMAE, trade, RIPTE
   docs/data/pib.csv          quarterly from 2018: GDP real, nominal ARS and USD (annualized)
 
-Sources: ArgentinaDatos API, BCRA statistics API and band series, datos.gob.ar time-series API, IMIG CSV.
+Sources: ArgentinaDatos API, BCRA statistics API and band series, INDEC files (scripts/indec.py), datos.gob.ar API, IMIG CSV.
+CPI, IPIM, EMAE, trade and GDP: INDEC first; if a file fails, what is already on the site; then datos.gob.ar (it lags weeks).
 Depósitos del Tesoro en el BCRA come from docs/data/bcra.csv (balance code P04), so run update_data.py first.
 """
 import csv
@@ -21,6 +22,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import indec  # noqa: E402
 import update_data as ud  # noqa: E402  (reuses the BCRA balance parser and helpers)
 
 DATA = ud.DATA
@@ -38,7 +40,7 @@ CASAS = {"oficial": "oficial", "mayorista": "mayorista", "blue": "blue", "mep": 
 BCRA_VARS = {"cer": (30, "last"), "uva": (31, "last"), "tamar": (44, "avg"), "badlar": (7, "avg"), "plazo_fijo": (12, "avg"),
              "base_monetaria": (15, "last"), "depositos_pesos": (91, "last"), "depositos_usd": (107, "last"),
              "prestamos_pesos": (117, "last"), "prestamos_usd": (125, "last"), "a3500_prom": (5, "avg")}
-DG_MONTHLY = {"ipc": "148.3_INIVELNAL_DICI_M_26", "ipc_nucleo": "148.3_INUCLEONAL_DICI_M_19", "ipim": "450.1_NIVEL_GENERAL_0_0_13_92",
+DG_MONTHLY = {"ipc": "148.3_INIVELNAL_DICI_M_26", "ipc_nucleo": "148.3_INUCLEONAL_DICI_M_19",
               "emae": "143.3_NO_PR_2004_A_21", "emae_desest": "143.3_NO_PR_2004_A_31", "exportaciones": "74.3_IET_0_M_16",
               "importaciones": "74.3_IIT_0_M_25", "saldo_comercial": "74.3_ISC_0_M_19", "ripte": "158.1_REPTE_0_0_5"}
 DG_QUARTERLY = {"pib_real_2004_ars_mm": "4.2_OGP_2004_T_17", "pib_corriente_ars_mm": "9.2_PPC_2004_T_22", "pib_corriente_usd_mm": "9.2_PDPC_2004_T_30"}
@@ -148,6 +150,21 @@ def tipo_cambio():
 
 
 # ---------- Monthly series ----------
+def previous(name, key, cols):
+    """Values already published in one of our CSVs, so a source outage never removes a data point."""
+    out = {c: {} for c in cols}
+    with open(DATA / name, encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            k = r[key]
+            if "-T" in k:
+                k = f"{k[:4]}-{int(k[-1]) * 3 - 2:02d}"
+            for c in cols:
+                if r.get(c):
+                    out[c][k] = float(r[c])
+    return out
+
+
+
 def bcra_monthly():
     out = {}
     for k, (var, mode) in BCRA_VARS.items():
@@ -224,6 +241,14 @@ def main():
     bc = bcra_monthly()
     dg = series(list(DG_MONTHLY.values()), "2018-01-01")
     dq = series(list(DG_QUARTERLY.values()), "2018-01-01")
+    # INDEC > already published > datos.gob.ar. IPIM has no datos.gob.ar fallback: its series 450.1 is really the IPP.
+    ref = {k: dg[i] for k, i in DG_MONTHLY.items()} | {k: dq[i] for k, i in DG_QUARTERLY.items()}
+    off, failed = indec.load(ref)
+    old = (previous("pesos.csv", "mes", ["ipc", "ipc_nucleo", "ipim"])
+           | previous("actividad.csv", "mes", ["emae", "emae_desest", "exportaciones", "importaciones", "saldo_comercial"])
+           | previous("pib.csv", "trimestre", ["pib_real_2004_ars_mm", "pib_corriente_ars_mm"]))
+    ofi = {k: {**ref.get(k, {}), **old[k], **off.get(k, {})} for k in old}
+    ofi["ripte"] = ref["ripte"]
     fis = fiscal()
     tb = tesoro_bcra()
     end = dt.date.today().strftime("%Y-%m")
@@ -240,8 +265,8 @@ def main():
     for m in M:
         r = {"mes": m}
         for k in pesos_cols[1:]:
-            if k in DG_MONTHLY:
-                v = dg[DG_MONTHLY[k]].get(m)
+            if k in ofi:
+                v = ofi[k].get(m)
             elif k == "depositos_tesoro_bcra":
                 v = tb.get(m)
             else:
@@ -255,21 +280,25 @@ def main():
     for m in M:
         r = {"mes": m, **{k: fis.get(m, {}).get(k, "") for k in act_cols[1:6]}}
         for k in act_cols[6:]:
-            r[k] = fmt(dg[DG_MONTHLY[k]].get(m), 2)
+            r[k] = fmt(ofi[k].get(m), 2)
         # source quirk: RIPTE sometimes repeats an earlier month's value exactly (seen for Aug-2026 = Jun-2026)
         if r["ripte"] and any(p["ripte"] == r["ripte"] for p in act[-3:]):
             r["ripte"] = ""
         if any(r[k] != "" for k in act_cols[1:]):
             act.append(r)
 
-    qs = sorted(set().union(*[set(v) for v in dq.values()]))
+    real, ars = ofi["pib_real_2004_ars_mm"], ofi["pib_corriente_ars_mm"]
+    usd = dict(ref["pib_corriente_usd_mm"])
     pib = []
-    for q in qs:
-        y, mm = q.split("-")
-        row = {"trimestre": f"{y}-T{(int(mm) - 1) // 3 + 1}"}
-        for k, i in DG_QUARTERLY.items():
-            row[k] = fmt(dq[i].get(q), 1)
-        pib.append(row)
+    for q in sorted(k for k in set(real) | set(ars) if k >= "2018-01"):
+        y, mm = int(q[:4]), int(q[5:])
+        # GDP in dollars is not in INDEC's quarterly file: until datos.gob.ar has it, pesos / average A3500 of the
+        # quarter (within 0.5% of the official figure in every quarter since 2019).
+        tc = [bc["a3500_prom"].get(f"{y}-{k:02d}") for k in range(mm, mm + 3)]
+        if q not in usd and ars.get(q) and all(tc):
+            usd[q] = ars[q] / (sum(tc) / 3)
+        pib.append({"trimestre": f"{y}-T{(mm - 1) // 3 + 1}", "pib_real_2004_ars_mm": fmt(real.get(q), 1),
+                    "pib_corriente_ars_mm": fmt(ars.get(q), 1), "pib_corriente_usd_mm": fmt(usd.get(q), 1)})
 
     # Checks
     if not pesos[-2]["cer"] or not any(r["ipc"] for r in pesos[-4:]):
@@ -283,6 +312,8 @@ def main():
     write("pesos.csv", pesos_cols, pesos)
     write("actividad.csv", act_cols, act)
     write("pib.csv", list(pib[0].keys()), pib)
+    if failed:  # data is saved, but the workflow must end in red so somebody looks at it
+        raise SystemExit("INDEC sources failed: " + " | ".join(failed))
 
 
 if __name__ == "__main__":
